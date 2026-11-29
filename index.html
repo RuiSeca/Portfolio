@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="assets/css/card-swap.css" />
     <link rel="stylesheet" href="assets/css/decrypted-text.css" />
     <link rel="stylesheet" href="assets/css/journey-path.css" />
+    <link rel="stylesheet" href="assets/css/experience-book.css" />
     <link rel="stylesheet" href="assets/css/projects-showcase.css" />
     <!-- Modern header must load LAST to override any conflicting styles -->
     <link rel="stylesheet" href="assets/css/modern-header.css" />
@@ -309,10 +310,38 @@
                 </div>
               </li>
 
-              <li class="jp-step jp-step--now" data-step="4">
+              <li class="jp-step" data-step="4" data-stop="cobble">
                 <span class="jp-step__node" aria-hidden="true"></span>
                 <div class="jp-step__body">
-                  <p class="jp-step__kicker"><i aria-hidden="true"></i>04 &middot; Now</p>
+                  <p class="jp-step__kicker"><i aria-hidden="true"></i>04 &middot; 2025&ndash;2026</p>
+                  <span class="jp-step__logo">
+                    <img src="assets/img/career/cobble-logo.webp" alt="Cobble logo" width="604" height="196" loading="lazy" decoding="async" />
+                  </span>
+                  <h3>Freelance QA Tester <span class="jp-step__org">at Cobble</span></h3>
+                  <p>
+                    Testing Cobble, a location-based app for interactive walking experiences, on iOS
+                    and Android &mdash; walking the Buckingham Palace route to check GPS and route
+                    progress, and working directly with the CTO on critical issues.
+                  </p>
+                  <ul class="jp-step__chips" aria-label="Skills">
+                    <li>iOS</li>
+                    <li>Android</li>
+                    <li>Mobile QA</li>
+                    <li>GPS Testing</li>
+                  </ul>
+                  <button type="button" class="jp-step__btn" onclick="openProjectModal('cobble')">
+                    View role details <i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </li>
+
+              <li class="jp-step jp-step--now" data-step="5" data-stop="cognizant">
+                <span class="jp-step__node" aria-hidden="true"></span>
+                <div class="jp-step__body">
+                  <p class="jp-step__kicker"><i aria-hidden="true"></i>05 &middot; 2026&ndash;Present</p>
+                  <span class="jp-step__logo">
+                    <img src="assets/img/career/cognizant-logo.webp" alt="Cognizant logo" width="442" height="105" loading="lazy" decoding="async" />
+                  </span>
                   <h3>Junior Software Engineer <span class="jp-step__org">at Cognizant</span></h3>
                   <p>
                     Building, maintaining and testing enterprise software in a large-scale UK
@@ -439,7 +468,7 @@
               <p class="pw__kicker">Selected projects</p>
               <h2 class="pw__title" id="pw-title">My <span>Work</span></h2>
             </div>
-            <div class="pw__counter" aria-hidden="true"><b>01</b><i>/ 05</i></div>
+            <div class="pw__counter" aria-hidden="true"><b>01</b><i>/ 07</i></div>
           </header>
 
           <div class="pw__viewport">
@@ -465,14 +494,54 @@
                 </div>
               </li>
 
-              <!-- 02 - Savannah Bites -->
+              <!-- 02 - SolarVita Website -->
+              <li class="pw-panel" data-project="solarvita-web">
+                <div class="pw-panel__media pw-panel__media--art pw-panel__media--paper" role="button" tabindex="0" aria-label="Open SolarVita Website preview">
+                  <img src="assets/img/solarvita-web.jpg" alt="SolarVita logo" loading="lazy" draggable="false" />
+                  <span class="pw-panel__play"><i class="ri-play-fill"></i> Preview</span>
+                </div>
+                <div class="pw-panel__body">
+                  <span class="pw-panel__index" aria-hidden="true">02</span>
+                  <h3 class="pw-panel__title">SolarVita Website</h3>
+                  <p class="pw-panel__text" lang="en">
+                    The web extension of SolarVita: a scroll-driven story with a 3D phone, explorable 3D rooms and a
+                    sky that follows the visitor's own day. Built with Next.js, React Three Fiber and Firebase.
+                  </p>
+                  <ul class="pw-panel__tags" aria-label="Technologies"></ul>
+                  <button class="pw-panel__btn" onclick="openProjectModal('solarvita-web')">
+                    View Project <i class="ri-arrow-right-up-line"></i>
+                  </button>
+                </div>
+              </li>
+
+              <!-- 03 - Debate Arena -->
+              <li class="pw-panel" data-project="debate-arena">
+                <div class="pw-panel__media pw-panel__media--art pw-panel__media--arena" role="button" tabindex="0" aria-label="Open Debate Arena preview">
+                  <img src="assets/img/debate-arena.jpg" alt="Debate Arena logo: any topic, any argument, your arena" loading="lazy" draggable="false" />
+                  <span class="pw-panel__play"><i class="ri-play-fill"></i> Preview</span>
+                </div>
+                <div class="pw-panel__body">
+                  <span class="pw-panel__index" aria-hidden="true">03</span>
+                  <h3 class="pw-panel__title">Debate Arena</h3>
+                  <p class="pw-panel__text" lang="en">
+                    A social card game where players argue any topic with argument cards, counters and chaos while a judge
+                    picks the winner. Real-time online rooms and a server-authoritative rules engine, built on Next.js and Supabase.
+                  </p>
+                  <ul class="pw-panel__tags" aria-label="Technologies"></ul>
+                  <button class="pw-panel__btn" onclick="openProjectModal('debate-arena')">
+                    View Project <i class="ri-arrow-right-up-line"></i>
+                  </button>
+                </div>
+              </li>
+
+              <!-- 04 - Savannah Bites -->
               <li class="pw-panel" data-project="savannah-bites">
                 <div class="pw-panel__media" role="button" tabindex="0" aria-label="Open Savannah Bites preview">
                   <img src="assets/img/project-img-1.jpg" alt="Savannah Bites Restaurant Website" loading="lazy" draggable="false" />
                   <span class="pw-panel__play"><i class="ri-play-fill"></i> Preview</span>
                 </div>
                 <div class="pw-panel__body">
-                  <span class="pw-panel__index" aria-hidden="true">02</span>
+                  <span class="pw-panel__index" aria-hidden="true">04</span>
                   <h3 class="pw-panel__title">Savannah Bites</h3>
                   <p class="pw-panel__text" lang="en">
                     I developed a restaurant website with a MongoDB Atlas
@@ -487,14 +556,14 @@
                 </div>
               </li>
 
-              <!-- 03 - Youtube Short Automation -->
+              <!-- 05 - Youtube Short Automation -->
               <li class="pw-panel" data-project="youtube-shorts-automation">
                 <div class="pw-panel__media" role="button" tabindex="0" aria-label="Open Youtube Short Automation preview">
                   <img src="assets/img/project-img-5.jpg" alt="Youtube Short Automation" loading="lazy" draggable="false" />
                   <span class="pw-panel__play"><i class="ri-play-fill"></i> Preview</span>
                 </div>
                 <div class="pw-panel__body">
-                  <span class="pw-panel__index" aria-hidden="true">03</span>
+                  <span class="pw-panel__index" aria-hidden="true">05</span>
                   <h3 class="pw-panel__title">Youtube Short Automation</h3>
                   <p class="pw-panel__text" lang="en">
                     An AI powered platform that automates YouTube Shorts creation from scriptwriting to publishing.
@@ -508,14 +577,14 @@
                 </div>
               </li>
 
-              <!-- 04 - CSRF Attack -->
+              <!-- 06 - CSRF Attack -->
               <li class="pw-panel" data-project="CSRF Attack Demonstrator">
                 <div class="pw-panel__media" role="button" tabindex="0" aria-label="Open CSRF Attack preview">
                   <img src="assets/img/project-img-2.jpg" alt="CSRF Attack demonstrator" loading="lazy" draggable="false" />
                   <span class="pw-panel__play"><i class="ri-play-fill"></i> Preview</span>
                 </div>
                 <div class="pw-panel__body">
-                  <span class="pw-panel__index" aria-hidden="true">04</span>
+                  <span class="pw-panel__index" aria-hidden="true">06</span>
                   <h3 class="pw-panel__title">CSRF Attack</h3>
                   <p class="pw-panel__text" lang="en">
                     A CSRF Attack highlights Cross-Site Request Forgery vulnerabilities
@@ -529,14 +598,14 @@
                 </div>
               </li>
 
-              <!-- 05 - Car Portfolio -->
+              <!-- 07 - Car Portfolio -->
               <li class="pw-panel" data-project="car-portfolio">
                 <div class="pw-panel__media" role="button" tabindex="0" aria-label="Open Car Portfolio preview">
                   <img src="assets/img/project-img-3.jpg" alt="Cinematic Automotive Portfolio" loading="lazy" draggable="false" />
                   <span class="pw-panel__play"><i class="ri-play-fill"></i> Preview</span>
                 </div>
                 <div class="pw-panel__body">
-                  <span class="pw-panel__index" aria-hidden="true">05</span>
+                  <span class="pw-panel__index" aria-hidden="true">07</span>
                   <h3 class="pw-panel__title">Car Portfolio</h3>
                   <p class="pw-panel__text" lang="en">
                     A premium, high-performance digital experience showcasing automotive excellence

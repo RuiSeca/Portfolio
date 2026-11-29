@@ -29,6 +29,10 @@
   --jp-dim: rgba(222, 232, 255, 0.66);
   --jp-blue: #4cc9ff;
   --jp-gold: #ffc247;
+  --jp-cobble: #e70b0c; /* Cobble: the red of the magnifier in its logo */
+  --jp-cobble-text: #ff6b6b; /* the same red, lighter, for small text on the dark page */
+  --jp-cognizant: #3a88cc; /* Cognizant: the blue of its logo */
+  --jp-cognizant-text: #6ab4ee;
   --jp-off: #4f5878;
   --jp-line: rgba(200, 215, 255, 0.24);
   --jp-title-0: #ffffff;
@@ -70,6 +74,10 @@
   --jp-dim: rgba(10, 14, 28, 0.66);
   --jp-blue: #0a8fd0;
   --jp-gold: #d99200;
+  --jp-cobble: #e70b0c;
+  --jp-cobble-text: #c20809;
+  --jp-cognizant: #184391;
+  --jp-cognizant-text: #184391;
   --jp-off: #aeb7cf;
   --jp-line: rgba(30, 45, 90, 0.26);
   --jp-title-0: #0b0d14;
@@ -320,6 +328,10 @@
   list-style: none;
 }
 
+.jp-step:nth-child(odd) .jp-step__chips {
+  justify-content: flex-end; /* the text column on the left is right-aligned */
+}
+
 .jp-step__chips li {
   padding: 0.22rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--jp-blue) 45%, transparent);
@@ -377,6 +389,65 @@
   animation: jp-pulse 2.2s ease-in-out infinite;
 }
 
+/* ---------- stops with their own accent (data-stop on the step, its base and its connector) ---------- */
+.jp [data-stop="cobble"],
+.jp-overlay [data-stop="cobble"] {
+  --jp-stop: var(--jp-cobble);
+  --jp-stop-text: var(--jp-cobble-text);
+}
+
+.jp [data-stop="cognizant"],
+.jp-overlay [data-stop="cognizant"] {
+  --jp-stop: var(--jp-cognizant);
+  --jp-stop-text: var(--jp-cognizant-text);
+}
+
+/* every lit state uses the stop's colour instead of blue / gold (unlit stays unlit) */
+.jp-overlay [data-stop][data-state="arriving"],
+.jp-overlay [data-stop][data-state="done"],
+.jp-overlay [data-stop][data-state="current"] {
+  --jp-c: var(--jp-stop);
+}
+
+/* in the text block everything that is normally blue (company label, chips, button) takes the accent */
+.jp .jp-step[data-stop] {
+  --jp-blue: var(--jp-stop);
+  --jp-c: var(--jp-stop);
+}
+
+/* small text uses the readable shade of the brand colour */
+.jp .jp-step[data-stop] .jp-step__org,
+.jp .jp-step[data-stop] .jp-step__chips li {
+  color: var(--jp-stop-text);
+}
+
+/* company logo on a small light label, so the black wordmark reads in both themes */
+.jp-step__logo {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--jp-stop, var(--jp-blue)) 55%, transparent);
+  border-radius: 0.7rem;
+  background: #fefefe;
+  box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.65);
+  line-height: 0;
+}
+
+.jp-step__logo img {
+  display: block;
+  width: 128px;
+  height: auto;
+}
+
+.jp-step[data-stop="cognizant"] .jp-step__logo {
+  padding: 0.5rem 0.65rem;
+  background: #fff; /* the logo's own background */
+}
+
+.jp-step[data-stop="cognizant"] .jp-step__logo img {
+  width: 140px;
+}
+
 /* =================== THE SVG LAYER =================== */
 .jp-overlay {
   position: absolute;
@@ -417,6 +488,8 @@
 }
 .jp-accent { transition: fill 0.6s ease; }
 .jp-st-f0 { stop-color: var(--jp-f0); }
+.jp-st-cobble { stop-color: var(--jp-cobble); }
+.jp-st-cognizant { stop-color: var(--jp-cognizant); }
 .jp-st-f1 { stop-color: var(--jp-f1); }
 .jp-st-s0 { stop-color: var(--jp-s0); }
 .jp-st-s1 { stop-color: var(--jp-s1); }
@@ -560,6 +633,47 @@
   fill: var(--jp-edge);
 }
 
+/* Cobble's walking route, flag, map pin and magnifier: lit in the stop's colour */
+.jp-flag,
+.jp-pin {
+  fill: var(--jp-c);
+  transition: fill 0.6s ease;
+}
+
+.jp-pin-eye {
+  fill: var(--jp-door);
+}
+
+.jp-route,
+.jp-lens,
+.jp-lens-handle {
+  fill: none;
+  stroke: var(--jp-c);
+  stroke-linecap: round;
+  transition: stroke 0.6s ease, fill 0.6s ease;
+}
+
+.jp-route {
+  stroke-width: 1.7;
+  stroke-dasharray: 2.5 3.8;
+}
+
+.jp-lens {
+  fill: color-mix(in srgb, var(--jp-c) 14%, transparent);
+  stroke-width: 2;
+}
+
+.jp-lens-handle {
+  stroke-width: 3.2;
+}
+
+.jp-lens-map {
+  fill: none;
+  stroke: var(--jp-edge);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
 .jp-solar {
   fill: var(--jp-solar-fill);
   stroke: var(--jp-edge);
@@ -596,6 +710,11 @@
   pointer-events: all; /* the layer itself ignores the pointer; only the ship answers it */
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* soft glow in the stop's accent, behind the ship; its opacity is set from the scroll position */
+.jp-ship__halo {
+  pointer-events: none;
 }
 
 .jp-ship__ring {
@@ -693,6 +812,13 @@
   --ship-glass0: #ffe9ef; --ship-glass1: #d62956;
   --ship-flame: #ff5c7c; --ship-flame-tip: #ffe9ef;
 }
+:root[data-ship="cognizant"] {
+  --ship-h0: #184391; --ship-h1: #3a88cc; --ship-h2: #eef8ff;
+  --ship-w0: #0b1860; --ship-w1: #2b66b6;
+  --ship-accent: #7ad3ee;
+  --ship-glass0: #e4f7ff; --ship-glass1: #184391;
+  --ship-flame: #3d9fe8; --ship-flame-tip: #e6f8ff;
+}
 
 .jp-flame {
   transform-box: fill-box;
@@ -764,6 +890,18 @@
   .jp-step:nth-child(odd) .jp-step__kicker {
     justify-content: flex-start;
     flex-direction: row;
+  }
+
+  .jp-step:nth-child(odd) .jp-step__chips {
+    justify-content: flex-start;
+  }
+
+  .jp-step__logo img {
+    width: 112px;
+  }
+
+  .jp-step[data-stop="cognizant"] .jp-step__logo img {
+    width: 126px;
   }
 
   .jp:not(.jp--ready) .jp__list::before {

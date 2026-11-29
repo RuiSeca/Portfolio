@@ -516,6 +516,125 @@ const projectData = {
       "i18n (11 languages)",
     ],
   },
+  "solarvita-web": {
+    title: "SolarVita Website",
+    badge: "Still in development",
+    // No videoUrl yet: the panel shows "Details" instead of "Preview" and the story viewer skips it.
+    // Add a videoUrl here and it becomes a normal Preview. (No githubUrl, so no "View Source" button.)
+    liveUrl: "https://solarvita-web.vercel.app/",
+    description: `
+    <p><strong class="title-text">SolarVita Website</strong> is the web extension of SolarVita: a cinematic, scroll-driven site that tells the app's story and lets visitors step inside it. It runs real-time 3D in the browser and is built to stay smooth on ordinary phones and laptops.</p>
+
+    <p><strong class="title-text">Key Features:</strong></p>
+    <ul style="list-style-type: circle; padding-left: 20px;">
+      <li class="description-text"><strong>Scroll-driven story:</strong> seven chapters of scroll-linked motion, with a pinned 3D phone that swaps through the app's real screens</li>
+      <li class="description-text"><strong>Explorable 3D rooms:</strong> a gym, a community valley with a plaza and a tribes pavilion, a Sustainability Hub and a hall of animated coach characters</li>
+      <li class="description-text"><strong>A living sky:</strong> the sun and moon are worked out on the visitor's own device from their clock and place, so the valley's light follows their real day. Nothing is sent anywhere</li>
+      <li class="description-text"><strong>Live section:</strong> the app's dashboard pulse logic, ported from Flutter and driven by live air quality, UV and temperature</li>
+      <li class="description-text"><strong>Animated coaches:</strong> the AI coach characters brought to life with Rive animations</li>
+      <li class="description-text"><strong>Opt-in sound:</strong> a consent-first audio layer that does no audio work at all unless the visitor turns it on</li>
+      <li class="description-text"><strong>Waitlist and admin:</strong> sign-ups stored in Firestore, with an admin dashboard (search and CSV export) locked down by Firestore security rules, not just by the interface</li>
+    </ul>
+
+    <p><strong class="title-text">Technical Highlights:</strong></p>
+    <ul style="list-style-type: circle; padding-left: 20px;">
+      <li class="description-text">Next.js 15 (App Router) with TypeScript and Tailwind CSS v4</li>
+      <li class="description-text">React Three Fiber, drei and three.js for the 3D scenes, with static fallbacks when WebGL is not available</li>
+      <li class="description-text">An honest loading screen: it preloads files and code chunks and only completes once everything has arrived</li>
+      <li class="description-text">Performance budgets set and measured for the heaviest 3D scenes</li>
+      <li class="description-text">Framer Motion and Lenis for scroll choreography</li>
+      <li class="description-text">Privacy by design: location kept on the device, consent-first sound, and privacy, terms and account-deletion pages</li>
+    </ul>
+
+    <p><strong class="title-text">This project significantly enhanced my expertise in:</strong></p>
+    <ul style="list-style-type: circle; padding-left: 20px;">
+      <li class="description-text">Real-time 3D on the web with React Three Fiber</li>
+      <li class="description-text">Scroll-driven motion design</li>
+      <li class="description-text">Performance budgeting and asset preloading</li>
+      <li class="description-text">Privacy-first design and consent flows</li>
+      <li class="description-text">Securing data with Firestore security rules</li>
+      <li class="description-text">Porting product logic across platforms (Flutter to TypeScript)</li>
+    </ul>
+
+    <p><strong class="title-text">The result is a website that lets people experience SolarVita before the app launches, with the same care for design, privacy and performance as the app itself.</strong></p>
+  `,
+    technologies: [
+      "Next.js 15",
+      "React Three Fiber",
+      "Framer Motion",
+      "Rive",
+      "Firebase",
+      "TypeScript",
+      "Tailwind CSS 4",
+      "three.js",
+      "Lenis",
+      "Cloud Firestore",
+      "Firebase Auth",
+      "Open-Meteo API",
+      "Vercel",
+    ],
+  },
+  "debate-arena": {
+    title: "Debate Arena",
+    badge: "Still in development",
+    // No videoUrl or githubUrl yet (see solarvita-web above).
+    liveUrl: "https://debate-arena-sage.vercel.app/",
+    description: `
+    <p><strong class="title-text">Debate Arena</strong> turns arguments into a game. Players debate any topic (Cats vs Dogs, Coffee vs Tea) using argument cards, counters and chaos cards, and a judge decides who argued better. It is a full-stack, real-time multiplayer game in which the server acts as the referee.</p>
+
+    <p><strong class="title-text">Key Features:</strong></p>
+    <ul style="list-style-type: circle; padding-left: 20px;">
+      <li class="description-text"><strong>Five ways to play:</strong> Judge Mode, Head to Head, Team Mode, Free for All (3 to 6 players) and Pass &amp; Play on a single device</li>
+      <li class="description-text"><strong>A 57-card starter deck:</strong> argument angles, counters, defences, chaos and legendary cards across five rarities</li>
+      <li class="description-text"><strong>Online private rooms:</strong> guest sign-in, 6-letter room codes, live updates, turn timers, reconnect, rematch and optional voice chat</li>
+      <li class="description-text"><strong>Ranked play:</strong> matchmaking, promotion series, three-month seasons and a leaderboard, from Rookie up to Legend</li>
+      <li class="description-text"><strong>Custom cards and a Deck Builder:</strong> private 30 to 60 card decks with live rule checks, plus community cards and topics that a moderator approves first</li>
+      <li class="description-text"><strong>AI writing help (optional):</strong> debaters can ask Claude for ideas, a polish or quick research. It only suggests: it never judges or scores</li>
+      <li class="description-text"><strong>Seven language versions:</strong> English, Spanish, Portuguese (Portugal and Brazil), French, German and Italian</li>
+      <li class="description-text"><strong>Never pay to win:</strong> the shop is cosmetic only, and every item can be earned in play</li>
+    </ul>
+
+    <p><strong class="title-text">Technical Highlights:</strong></p>
+    <ul style="list-style-type: circle; padding-left: 20px;">
+      <li class="description-text">A monorepo (npm workspaces and Turborepo): the Next.js app, a pure rules engine, shared Zod schemas, a UI package and the Supabase migrations</li>
+      <li class="description-text">A server-authoritative rules engine that is pure and deterministic: seeded randomness, no clock access, and hidden hands that never leave the server</li>
+      <li class="description-text">Moves are validated, versioned and applied exactly once by an atomic database function, so retries and double clicks cannot double-play</li>
+      <li class="description-text">Supabase Postgres, anonymous auth and Realtime, with row-level security, per-player rate limits and security headers</li>
+      <li class="description-text">Tested with unit tests plus 1,600 simulated random matches, and Playwright end-to-end tests that play real online matches</li>
+      <li class="description-text">Every word a player reads goes through a typed translation layer, with a guard test that fails on hard-coded English</li>
+      <li class="description-text">Reduced-motion and mute settings, a phone-friendly layout and an accessibility pass in the end-to-end suite</li>
+    </ul>
+
+    <p><strong class="title-text">This project significantly enhanced my expertise in:</strong></p>
+    <ul style="list-style-type: circle; padding-left: 20px;">
+      <li class="description-text">Real-time multiplayer architecture</li>
+      <li class="description-text">Server-authoritative game design and fair play</li>
+      <li class="description-text">PostgreSQL, row-level security and Supabase Realtime</li>
+      <li class="description-text">Monorepo tooling and shared type-safe schemas</li>
+      <li class="description-text">Testing strategy: simulation, unit and end-to-end</li>
+      <li class="description-text">Internationalisation and accessibility</li>
+      <li class="description-text">Integrating AI responsibly, as a helper rather than a judge</li>
+      <li class="description-text">Moderation, safety and payments design</li>
+    </ul>
+
+    <p><strong class="title-text">The result is a playable, closed-playtest-ready game. It is now live online, and the next step is playing it with testers.</strong></p>
+  `,
+    technologies: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Supabase",
+      "Tailwind CSS 4",
+      "PostgreSQL",
+      "Realtime",
+      "Zod",
+      "Turborepo",
+      "Vitest",
+      "Playwright",
+      "Motion",
+      "Anthropic Claude API",
+    ],
+  },
   "savannah-bites": {
     title: "Savannah Bites",
     description: `
@@ -748,11 +867,93 @@ const projectData = {
       "Motion Design",
     ],
   },
+  // Career experiences open as a two-page "book" (see renderExperienceBook): a `book` block gives the left page,
+  // `description` + `technologies` make the right page.
+  cobble: {
+    title: "Cobble",
+    badge: "Freelance",
+    book: {
+      accent: "cobble",
+      chapter: "Chapter 04 &middot; 2025&ndash;2026",
+      logo: { src: "assets/img/career/cobble-logo.webp", alt: "Cobble logo", width: 604, height: 196 },
+      role: "Freelance QA Tester / Mobile Application Testing",
+      meta: "Project: Buckingham Palace Walk",
+      screenshot: {
+        src: "assets/img/career/cobble-app.webp",
+        alt: "The Cobble app's start screen on a phone, with a sketch of Tower Bridge",
+        width: 310,
+        height: 628,
+      },
+      tagsHeading: "Technical experience",
+    },
+    description: `
+    <h5 class="xp__h">Overview</h5>
+    <p>Contributed to the quality assurance of Cobble, a location-based mobile application offering interactive walking experiences. Worked directly with the CTO to test application functionality, investigate defects and validate real-world user experiences across iOS and Android.</p>
+
+    <h5 class="xp__h">What I worked on</h5>
+    <section class="xp__group">
+      <h6>Mobile Application Testing</h6>
+      <ul>
+        <li>Performed functional and regression testing across iOS and Android.</li>
+        <li>Tested authentication, Google profile integration and user account functionality.</li>
+        <li>Evaluated subscription features and in-app purchase flows, including sandbox testing.</li>
+      </ul>
+    </section>
+    <section class="xp__group">
+      <h6>GPS and Real-World Testing</h6>
+      <ul>
+        <li>Conducted physical testing of the Buckingham Palace walking experience.</li>
+        <li>Validated GPS functionality, route progression and location-based interactions.</li>
+        <li>Investigated inaccessible walking sections and real-world navigation restrictions.</li>
+      </ul>
+    </section>
+    <section class="xp__group">
+      <h6>Application Reliability</h6>
+      <ul>
+        <li>Tested walking downloads and connectivity transitions between Wi-Fi and mobile data.</li>
+        <li>Investigated unexpected application behaviour and usability issues.</li>
+        <li>Documented defects and provided reproducible findings to the development team.</li>
+      </ul>
+    </section>
+
+    <aside class="xp__key">
+      <h6>Key contribution</h6>
+      <p>Worked directly with the CTO to investigate critical application issues, helping identify a session-handling problem before release and contributing to improved application reliability.</p>
+    </aside>
+  `,
+    technologies: [
+      "iOS",
+      "Android",
+      "Mobile QA",
+      "GPS Testing",
+      "Functional Testing",
+      "Regression Testing",
+      "Sandbox Testing",
+      "Bug Reporting",
+    ],
+  },
   // Current role - opened from the About flight ("View role details") and the career piano.
   // No videoUrl / liveUrl / githubUrl: openProjectModal() simply omits those blocks.
   cognizant: {
     title: "Junior Software Engineer - Cognizant",
     badge: "Current role",
+    book: {
+      accent: "cognizant",
+      chapter: "Chapter 05 &middot; 2026&ndash;Present",
+      logo: { src: "assets/img/career/cognizant-logo.webp", alt: "Cognizant logo", width: 442, height: 105 },
+      role: "Junior Software Engineer",
+      meta: "280 Bishopsgate, London",
+      photo: {
+        src: "assets/img/career/cognizant-f1.webp",
+        srcset: "assets/img/career/cognizant-f1-900.webp 900w, assets/img/career/cognizant-f1.webp 1600w",
+        sizes: "(max-width: 899px) 95vw, 580px",
+        alt: "An Aston Martin Formula 1 car displayed inside the Cognizant office at 280 Bishopsgate, London",
+        caption: "Cognizant London &middot; 280 Bishopsgate",
+        width: 1600,
+        height: 901,
+      },
+      tagsHeading: "Technologies",
+    },
     description: `
     <p><strong class="title-text">Junior Software Engineer at Cognizant</strong>, contributing to the development, maintenance and testing of enterprise software solutions within a large-scale UK public-sector environment.</p>
 
@@ -796,6 +997,42 @@ const projectData = {
 };
 
 let scrollPosition = 0;
+
+// The two-page "book" layout for a career experience (projectData[id].book), shown inside the same modal.
+// Left page: the pictures and the role. Right page: the story (description) and the skills.
+function renderExperienceBook(project) {
+  const book = project.book;
+  const picture = (img, className) =>
+    '<img class="' + className + '" src="' + img.src + '"' +
+    (img.srcset ? ' srcset="' + img.srcset + '" sizes="' + img.sizes + '"' : "") +
+    ' alt="' + img.alt + '" width="' + img.width + '" height="' + img.height + '" decoding="async" />';
+
+  const photo = book.photo
+    ? '<figure class="xp__photo">' + picture(book.photo, "xp__photo-img") + "<figcaption>" + book.photo.caption + "</figcaption></figure>"
+    : "";
+  const logo = book.logo ? '<span class="xp__logo">' + picture(book.logo, "xp__logo-img") + "</span>" : "";
+  const screenshot = book.screenshot
+    ? '<figure class="xp__shot">' + picture(book.screenshot, "xp__shot-img") + "</figure>"
+    : "";
+
+  return (
+    '<article class="xp">' +
+    '<div class="xp__page xp__page--visual"><div class="xp__stick">' +
+    // company first (logo, role), then the picture
+    '<div class="xp__who"><p class="xp__chapter">' + book.chapter + "</p>" +
+    logo +
+    '<h4 class="xp__role">' + book.role + "</h4>" +
+    '<p class="xp__meta">' + book.meta + "</p></div>" +
+    photo +
+    screenshot +
+    "</div></div>" +
+    '<div class="xp__page xp__page--story">' +
+    '<div class="xp__story">' + project.description + "</div>" +
+    '<h5 class="xp__h">' + book.tagsHeading + "</h5>" +
+    '<ul class="xp__tags">' + project.technologies.map((t) => "<li>" + t + "</li>").join("") + "</ul>" +
+    "</div></article>"
+  );
+}
 
 function openProjectModal(projectId) {
   const modal = document.getElementById("projectModal");
@@ -843,6 +1080,11 @@ function openProjectModal(projectId) {
 
   const modalBody = modal.querySelector(".project-modal__body");
 
+  // book layout for career experiences; every other open clears it again
+  modal.classList.toggle("project-modal--book", Boolean(project.book));
+  if (project.book) modal.setAttribute("data-accent", project.book.accent);
+  else modal.removeAttribute("data-accent");
+
   // Modify the description HTML to use CSS classes instead of inline styles
   const formattedDescription = project.description.replace(
     /style="color: (white|grey);"/g,
@@ -851,7 +1093,7 @@ function openProjectModal(projectId) {
     }""`
   );
 
-  modalBody.innerHTML = `
+  modalBody.innerHTML = project.book ? renderExperienceBook(project) : `
     ${
       project.videoUrl
         ? `
@@ -932,9 +1174,12 @@ function openProjectModal(projectId) {
     });
   }
 
-  // Show modal using CSS classes
+  // Show modal using CSS classes, always starting at the top (the same scroll box is reused)
   requestAnimationFrame(() => {
     modal.classList.add("active");
+    const box = modal.querySelector(".project-modal__content");
+    box.style.setProperty("--xp-head", modal.querySelector(".project-modal__header").offsetHeight + "px");
+    box.scrollTo({ top: 0, behavior: "instant" });
   });
 }
 
@@ -949,7 +1194,8 @@ function closeProjectModal() {
   document.body.style.top = "";
 
   // Restore scroll position
-  window.scrollTo(0, scrollPosition);
+  // instant: the page's CSS has scroll-behavior: smooth, which made it jump to the top and then glide back down
+  window.scrollTo({ top: scrollPosition, left: 0, behavior: "instant" });
 
   // Remove active class to trigger CSS animations
   modal.classList.remove("active");
@@ -1164,6 +1410,27 @@ StoryViewer.prototype.handleMove = function (e) {
   this.modalContent.style.opacity = 1 - Math.abs(deltaX) / 1000;
 };
 
+// A project without a video (yet) has nothing to play, so the story steps over it.
+StoryViewer.prototype.hasVideo = function (i) {
+  var p = this.projects[i];
+  var full = p && projectData[p.modalId];
+  return !!((full && full.videoUrl) || (p && p.videoUrl));
+};
+
+// Move to the next (dir = 1) or previous (dir = -1) project that has a video.
+// Past the last one the story closes; before the first one nothing happens.
+StoryViewer.prototype.go = function (dir) {
+  for (var j = this.currentIndex + dir; j >= 0 && j < this.projects.length; j += dir) {
+    if (this.hasVideo(j)) {
+      this.currentIndex = j;
+      this.swiper.slideTo(this.currentIndex, 300, true);
+      this.loadVideo();
+      return;
+    }
+  }
+  if (dir > 0) this.close();
+};
+
 StoryViewer.prototype.handleEnd = function (e) {
   if (this.touchStartX === null || this.menuOpen) return;
 
@@ -1175,36 +1442,16 @@ StoryViewer.prototype.handleEnd = function (e) {
   this.video.style.pointerEvents = "auto";
 
   if (Math.abs(deltaX) > this.minSwipeDistance) {
-    if (deltaX > 0 && this.currentIndex > 0) {
-      this.currentIndex--;
-      this.swiper.slideTo(this.currentIndex, 300, true);
-      this.loadVideo();
-    } else if (deltaX < 0 && this.currentIndex < this.projects.length - 1) {
-      this.currentIndex++;
-      this.swiper.slideTo(this.currentIndex, 300, true);
-      this.loadVideo();
-    } else if (deltaX < 0 && this.currentIndex === this.projects.length - 1) {
-      this.close();
-    }
+    this.go(deltaX > 0 ? -1 : 1);
   } else if (!this.isMoving) {
     var rect = this.modalContent.getBoundingClientRect();
     var x = endX - rect.left;
     var width = rect.width;
 
     if (x < width / 3) {
-      if (this.currentIndex > 0) {
-        this.currentIndex--;
-        this.swiper.slideTo(this.currentIndex, 300, true);
-        this.loadVideo();
-      }
+      this.go(-1);
     } else if (x > (width * 2) / 3) {
-      if (this.currentIndex < this.projects.length - 1) {
-        this.currentIndex++;
-        this.swiper.slideTo(this.currentIndex, 300, true);
-        this.loadVideo();
-      } else {
-        this.close();
-      }
+      this.go(1);
     } else {
       this.togglePlayPause();
     }
@@ -1297,13 +1544,7 @@ StoryViewer.prototype.togglePlayPause = function () {
 };
 
 StoryViewer.prototype.handleVideoEnd = function () {
-  if (this.currentIndex < this.projects.length - 1) {
-    this.currentIndex++;
-    this.swiper.slideTo(this.currentIndex, 300, true);
-    this.loadVideo();
-  } else {
-    this.close();
-  }
+  this.go(1);
 };
 
 StoryViewer.prototype.loadVideo = function () {
@@ -1472,11 +1713,26 @@ document.addEventListener("DOMContentLoaded", function () {
     markStoryAsViewed(index);
   };
 
+  // A panel's image opens the story video when the project has one, and the project details when it does not
+  const openPanel = (index) => {
+    if (storyViewer.hasVideo(index)) {
+      storyViewer.open(index);
+    } else if (projectsData[index] && projectsData[index].modalId) {
+      openProjectModal(projectsData[index].modalId);
+    }
+  };
+
   // Add click handlers to each project card
   const projectCards = document.querySelectorAll(".pw-panel");
   projectCards.forEach((card, index) => {
     // Find the panel's media container
     const cardImage = card.querySelector(".pw-panel__media");
+    if (cardImage && !storyViewer.hasVideo(index)) {
+      // nothing to preview yet: say "Details" instead of "Preview"
+      const pill = cardImage.querySelector(".pw-panel__play");
+      if (pill) pill.innerHTML = '<i class="ri-information-line"></i> Details';
+      cardImage.setAttribute("aria-label", (cardImage.getAttribute("aria-label") || "").replace(/preview$/i, "details"));
+    }
     if (cardImage) {
       // Make the image container relative positioning
       cardImage.style.position = "relative";
@@ -1484,13 +1740,13 @@ document.addEventListener("DOMContentLoaded", function () {
       // Make the whole image clickable to open the story viewer
       cardImage.style.cursor = "pointer";
       cardImage.addEventListener("click", function (e) {
-        storyViewer.open(index);
+        openPanel(index);
       });
       // The media is a role=button: Enter / Space open the story viewer too
       cardImage.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          storyViewer.open(index);
+          openPanel(index);
         }
       });
     }
@@ -1507,20 +1763,10 @@ document.addEventListener("DOMContentLoaded", function () {
         storyViewer.close();
         break;
       case "ArrowLeft":
-        if (storyViewer.currentIndex > 0) {
-          storyViewer.currentIndex--;
-          storyViewer.swiper.slideTo(storyViewer.currentIndex, 300, true);
-          storyViewer.loadVideo();
-        }
+        storyViewer.go(-1);
         break;
       case "ArrowRight":
-        if (storyViewer.currentIndex < storyViewer.projects.length - 1) {
-          storyViewer.currentIndex++;
-          storyViewer.swiper.slideTo(storyViewer.currentIndex, 300, true);
-          storyViewer.loadVideo();
-        } else {
-          storyViewer.close();
-        }
+        storyViewer.go(1);
         break;
       case " ": // Space bar
         storyViewer.togglePlayPause();
@@ -1560,6 +1806,17 @@ const projectsData = [
     liveUrl:
       "https://appetize.io/app/b_rxogvdttof7mtfketikb3um234?device=pixel7&osVersion=13.0",
     modalId: "solarvita",
+  },
+  {
+    // no video yet: the story viewer skips it (see StoryViewer.hasVideo); its panel opens the details instead
+    detailUrl: "#solarvita-web",
+    liveUrl: "https://solarvita-web.vercel.app/",
+    modalId: "solarvita-web",
+  },
+  {
+    detailUrl: "#debate-arena",
+    liveUrl: "https://debate-arena-sage.vercel.app/",
+    modalId: "debate-arena",
   },
   {
     videoUrl:

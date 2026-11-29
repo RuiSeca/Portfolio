@@ -9,7 +9,9 @@
  *   - Ship: follows the scroll. It starts hidden behind the photo, emerges and catches up with the
  *     viewport, docks at the first stop for a moment, accelerates away, and later parks above the last
  *     base. Lights are blue while it arrives and gold once it has passed; the last base (the current
- *     role) stays softly pulsing blue.
+ *     role) stays softly pulsing. A step with data-stop="<id>" has its own accent colour instead
+ *     (journey-path.css), the ship gets a soft halo in that colour while it is there, and the ship itself
+ *     changes to that company's colours (see "ship liveries").
  *
  * Plain SVG + CSS variables (theme colours live in journey-path.css), no WebGL.
  * With prefers-reduced-motion the finished picture is drawn once. Without JS the markup is a plain list.
@@ -59,6 +61,12 @@ function init(root, main) {
       </linearGradient>
       <radialGradient id="jp-g-aura">
         <stop offset="0" class="jp-st-fl" stop-opacity=".2"/><stop offset="1" class="jp-st-fl" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="jp-g-halo-cobble">
+        <stop offset=".2" class="jp-st-cobble" stop-opacity=".55"/><stop offset=".6" class="jp-st-cobble" stop-opacity=".22"/><stop offset="1" class="jp-st-cobble" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="jp-g-halo-cognizant">
+        <stop offset=".2" class="jp-st-cognizant" stop-opacity=".55"/><stop offset=".6" class="jp-st-cognizant" stop-opacity=".22"/><stop offset="1" class="jp-st-cognizant" stop-opacity="0"/>
       </radialGradient>
       <linearGradient id="jp-g-face" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" class="jp-st-f0"/><stop offset="1" class="jp-st-f1"/>
@@ -119,7 +127,7 @@ function init(root, main) {
   const panel = (pts, grid) => `<path class="jp-solar" d="${pts}"/><path class="jp-solar-grid" d="${grid}"/>`;
   const layer = (i, inner) => `<g class="jp-layer" style="--i:${i}">${inner}</g>`;
 
-  // Text blocks sit on the LEFT for steps 1 and 3 and on the RIGHT for 2 and 4, so each base keeps its
+  // Text blocks sit on the LEFT for steps 1, 3 and 5 and on the RIGHT for 2 and 4, so each base keeps its
   // extra details (panels, dishes) on the side away from its text.
   const BASES = [
     {
@@ -173,8 +181,33 @@ function init(root, main) {
         ),
     },
     {
-      // 4: Now (Cognizant) - the tallest tower: tiers, lit windows, mast, solar wing, orbit ring
+      // 4: Cobble - the Buckingham Palace walk: a palace front with its flag, the walking route to the door,
+      // a map pin where the walk starts and a magnifier (like the "O" in Cobble's logo). Text is on the right.
+      n: 5,
+      stop: "cobble",
+      art:
+        layer(0, shadow(52) + blk(-34, -7, 72, 7, 8) + blk(-6, -3, 16, 3, 3)) +
+        layer(1, blk(-30, -27, 64, 20, 7) + wins(-25, -23, 3, 2, 7, 7) + wins(13, -23, 3, 2, 7, 7) + door(-2, -18, 8, 11)) +
+        layer(
+          2,
+          line("M-7 -27 V-7 M11 -27 V-7") + `<path class="jp-face" d="M-12 -27 L2 -38 L16 -27 Z"/>` + dot(2, -31, 1.8) +
+            blk(-30, -34, 10, 7, 4) + blk(24, -34, 10, 7, 4) + win(-27, -32) + win(27, -32)
+        ) +
+        layer(3, mast(1.25, -58, 20) + `<path class="jp-flag" d="M2.75 -58 L17 -54.5 L2.75 -51 Z"/>` + dot(2, -60, 2.2, true)) +
+        layer(
+          4,
+          `<path class="jp-route" d="M-54 6 C-44 -4 -34 12 -22 6 S-4 -2 2 0"/>` +
+            `<path class="jp-pin" d="M-54 6 C-60 -2 -62 -5 -62 -9 A8 8 0 0 1 -46 -9 C-46 -5 -48 -2 -54 6 Z"/><circle class="jp-pin-eye" cx="-54" cy="-9" r="2.8"/>` +
+            `<path class="jp-lens-handle" d="M-56 -35 L-64 -25"/><circle class="jp-lens" cx="-49" cy="-43" r="11"/>` +
+            `<path class="jp-lens-map" d="M-57 -40 C-52 -46 -49 -38 -45 -44 S-42 -47 -40 -45 M-52 -52 L-50 -34"/>`
+        ),
+    },
+    {
+      // 5: Now (Cognizant) - the tallest tower: tiers, lit windows, mast, solar wing, orbit ring.
+      // Mirrored, because its text sits on the left: the solar wing stays on the far side.
       n: 6,
+      stop: "cognizant",
+      mirror: true,
       art:
         layer(0, shadow(50) + blk(-34, -12, 68, 12, 8) + wins(-26, -8, 2, 1, 8) + wins(18, -8, 2, 1, 8)) +
         layer(1, blk(-22, -46, 44, 34, 8) + wins(-16, -40, 5, 4, 8, 7)) +
@@ -198,7 +231,7 @@ function init(root, main) {
        <g class="jp-conns"></g>
      </g>
      <g class="jp-bases"></g>
-     <g class="jp-ship"><circle class="jp-ship__hit" r="44"><title>Click to change the ship's colours</title></circle><circle class="jp-ship__ring" r="36"/><g class="jp-ship__bob"><g class="jp-ship__roll"><use href="#jp-ship-art"/></g></g></g>
+     <g class="jp-ship"><circle class="jp-ship__halo" r="78" opacity="0"/><circle class="jp-ship__hit" r="44"><title>Click to change the ship's colours</title></circle><circle class="jp-ship__ring" r="36"/><g class="jp-ship__bob"><g class="jp-ship__roll"><use href="#jp-ship-art"/></g></g></g>
      </svg>`;
   main.insertBefore(overlay, main.firstChild);
 
@@ -208,19 +241,25 @@ function init(root, main) {
   const connsG = svg.querySelector(".jp-conns");
   const basesG = svg.querySelector(".jp-bases");
   const shipG = svg.querySelector(".jp-ship");
+  const shipHalo = svg.querySelector(".jp-ship__halo");
   const shipHit = svg.querySelector(".jp-ship__hit");
   const shipRing = svg.querySelector(".jp-ship__ring");
   const shipRoll = svg.querySelector(".jp-ship__roll");
 
   /* ====================================================================
-   * SHIP LIVERIES: click the ship to cycle through colour schemes.
+   * SHIP LIVERIES: click the ship to cycle through colour schemes (the pick is remembered).
+   * On the journey it also changes by itself (STOP_LIVERY): it turns red as it flies through the Cobble
+   * base and Cognizant blue when it arrives at the last stop. Flying back up undoes that, ending on the
+   * visitor's own pick. A click works anywhere and holds until the ship reaches another chapter.
    * The colours live in journey-path.css as :root[data-ship="<id>"] variable sets ("classic" = no
-   * attribute = the original ship). The choice is remembered, and the Contact form's little ship reads
-   * the same variables, so it matches.
+   * attribute = the original ship). The Contact form's little ship reads the same variables, so it matches.
    * ==================================================================== */
-  const LIVERIES = ["classic", "ember", "aurora", "violet", "solar", "rose"];
+  const LIVERIES = ["classic", "ember", "aurora", "violet", "solar", "rose", "cognizant"];
+  const STOP_LIVERY = { cobble: "rose", cognizant: "cognizant" };
   const LIVERY_KEY = "ship-livery";
-  let livery = 0;
+  let livery = 0; // what the ship wears now
+  let chosen = 0; // the visitor's own pick: worn before the first company chapter
+  let chapter = null; // "" before Cobble, "cobble", "cognizant"; null until the first drawing
 
   function applyLivery(i) {
     livery = i;
@@ -230,7 +269,10 @@ function init(root, main) {
 
   try {
     const saved = LIVERIES.indexOf(localStorage.getItem(LIVERY_KEY));
-    if (saved > 0) applyLivery(saved);
+    if (saved > 0) {
+      chosen = saved;
+      applyLivery(saved);
+    }
   } catch (e) {
     /* storage blocked: start with the Classic ship */
   }
@@ -242,17 +284,32 @@ function init(root, main) {
     el.classList.add(cls);
   };
 
+  // the barrel roll + ring burst that goes with a colour change (not with reduced motion)
+  const flourish = () => {
+    if (reduced.matches) return;
+    replay(shipRoll, "is-rolling");
+    replay(shipRing, "is-burst");
+  };
+
+  // entering or leaving a company chapter changes the ship's colours
+  function setChapter(next, animate) {
+    if (next === chapter) return;
+    chapter = next;
+    const wanted = next ? LIVERIES.indexOf(STOP_LIVERY[next]) : chosen;
+    if (wanted < 0 || wanted === livery) return;
+    applyLivery(wanted);
+    if (animate) flourish();
+  }
+
   shipHit.addEventListener("click", () => {
     applyLivery((livery + 1) % LIVERIES.length);
+    chosen = livery;
     try {
       localStorage.setItem(LIVERY_KEY, LIVERIES[livery]);
     } catch (e) {
       /* not remembered, still works for this visit */
     }
-    if (!reduced.matches) {
-      replay(shipRoll, "is-rolling");
-      replay(shipRing, "is-burst");
-    }
+    flourish();
   });
   shipRoll.addEventListener("animationend", () => shipRoll.classList.remove("is-rolling"));
   shipRing.addEventListener("animationend", () => shipRing.classList.remove("is-burst"));
@@ -262,13 +319,16 @@ function init(root, main) {
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.setAttribute("class", "jp-base");
     g.setAttribute("style", `--n:${b.n};--b:0`);
-    g.innerHTML = `<ellipse class="jp-plate" cx="0" cy="0" rx="66" ry="17"/><ellipse class="jp-ring" cx="0" cy="0" rx="50" ry="12.5"/>${b.art}`;
+    if (b.stop) g.setAttribute("data-stop", b.stop);
+    const art = b.mirror ? `<g transform="scale(-1 1)">${b.art}</g>` : b.art;
+    g.innerHTML = `<ellipse class="jp-plate" cx="0" cy="0" rx="66" ry="17"/><ellipse class="jp-ring" cx="0" cy="0" rx="50" ry="12.5"/>${art}`;
     basesG.appendChild(g);
     return g;
   });
 
-  const connEls = steps.map(() => {
+  const connEls = steps.map((step) => {
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    if (step.dataset.stop) g.setAttribute("data-stop", step.dataset.stop);
     g.innerHTML = `<path class="jp-conn"/><circle class="jp-conn-dot" r="2.6"/>`;
     connsG.appendChild(g);
     return { g, line: g.querySelector(".jp-conn"), dot: g.querySelector(".jp-conn-dot"), len: 1 };
@@ -295,6 +355,7 @@ function init(root, main) {
   let baseScale = 1;
   let shipScale = 1;
   let laidOut = false;
+  let accentStops = []; // [{ id, y }] - the ship's y when it is at a step that has its own accent colour
 
   function layout() {
     const mr = main.getBoundingClientRect();
@@ -394,10 +455,29 @@ function init(root, main) {
     // the ship stops hovering just above the last base (nose towards it), so both stay visible
     parkGap = 116 * baseScale + 44 * shipScale;
     parkY = nodes[nodes.length - 1].y - parkGap;
+    // lead: how far before y the chapter starts. Cobble: as the ship flies into the building; the last stop:
+    // when it arrives where it parks.
+    accentStops = steps
+      .map((step, i) => {
+        const last = i === steps.length - 1;
+        return { id: step.dataset.stop, y: last ? parkY : nodes[i + 1].y, lead: last ? 8 : 34 * baseScale };
+      })
+      .filter((s) => s.id);
     a0 = window.innerHeight * 0.6 - mainDocTop; // anchor (viewport 60% down) when scrollY = 0
 
     laidOut = true;
     return true;
+  }
+
+  /* Which company chapter is the ship in at height y? A chapter starts `lead` px before its stop and only ends
+   * a little further back, so scrolling around the edge can't make the colours flicker. */
+  function chapterAt(y) {
+    for (let i = accentStops.length - 1; i >= 0; i--) {
+      const stop = accentStops[i];
+      const lead = chapter === stop.id ? stop.lead + 50 : stop.lead;
+      if (y >= stop.y - lead) return stop.id;
+    }
+    return "";
   }
 
   function lengthAtY(y) {
@@ -436,6 +516,7 @@ function init(root, main) {
   const cache = {
     ship: "",
     done: -1,
+    halo: { id: "", o: -1 },
     base: BASES.map(() => ({ b: -1, s: "" })),
     step: steps.map(() => ({ w: -1, s: "" })),
     conn: steps.map(() => ({ s: "" })),
@@ -470,6 +551,29 @@ function init(root, main) {
       cache.ship = shipT;
       shipG.setAttribute("transform", shipT);
     }
+
+    // --- halo: fades in around the ship while it is at an accent stop (the livery itself is untouched) ---
+    let haloId = "";
+    let haloO = 0;
+    accentStops.forEach((stop) => {
+      const near = 1 - smooth(50, vh * 0.34, Math.abs(shipY - stop.y));
+      if (near > haloO) {
+        haloO = near;
+        haloId = stop.id;
+      }
+    });
+    if (haloId && haloId !== cache.halo.id) {
+      cache.halo.id = haloId;
+      shipHalo.setAttribute("data-stop", haloId);
+      shipHalo.setAttribute("fill", `url(#jp-g-halo-${haloId})`);
+    }
+    if (Math.abs(haloO - cache.halo.o) > 0.004) {
+      cache.halo.o = haloO;
+      shipHalo.setAttribute("opacity", haloO.toFixed(3));
+    }
+
+    // --- company colours (quietly on the first drawing and for the still, reduced-motion picture) ---
+    setChapter(chapterAt(shipY), !final && chapter !== null);
 
     // --- travelled part of the path (gold) ---
     const off = Math.round((total - s) * 10) / 10;
@@ -551,6 +655,14 @@ function init(root, main) {
     ([e]) => {
       visible = e.isIntersecting;
       if (visible) start();
+      else if (laidOut && !reduced.matches) {
+        // The loop stops here. If the page jumped past the journey (nav link, reload further down), place the
+        // ship where the scroll says it is, so it (and the Contact form's ship) wears the right colours.
+        const vh = window.innerHeight;
+        shipY = shipTarget(vh * 0.6 - main.getBoundingClientRect().top, vh);
+        setChapter(chapterAt(shipY), false);
+        render(shipY, vh, false);
+      }
     },
     { rootMargin: "20% 0px" }
   ).observe(overlay);
@@ -584,6 +696,7 @@ function init(root, main) {
       if (!layout()) return;
       cache.ship = "";
       cache.done = -1;
+      cache.halo.o = -1;
       cache.base.forEach((c) => ((c.b = -1), (c.s = "")));
       cache.step.forEach((c) => ((c.w = -1), (c.s = "")));
       cache.conn.forEach((c) => (c.s = ""));

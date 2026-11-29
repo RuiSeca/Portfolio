@@ -136,6 +136,30 @@
   transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* artwork / logo panels: show the whole picture at every frame shape (no crop, no zoom) */
+.pw-panel__media--art img {
+  object-fit: contain;
+  transform: none;
+}
+
+.pw-panel__media--paper {
+  background: rgb(254, 254, 254);
+}
+
+.pw-panel__media--arena {
+  background: rgb(24, 22, 86);
+}
+
+/* on phones the "Details" / "Preview" pill would sit on the lettering: move it to the empty top corner */
+@media (max-width: 600px) {
+  .pw-panel__media--art .pw-panel__play {
+    top: 0.6rem;
+    right: 0.6rem;
+    bottom: auto;
+    left: auto;
+  }
+}
+
 /* soft light that follows the pointer */
 .pw-panel__media::after {
   content: "";

@@ -1,0 +1,421 @@
+/* ==================== CAREER EXPERIENCE: THE "OPEN BOOK" ====================
+ * The Cobble and Cognizant popups (projectData[id].book in main.js), drawn as a two-page spread inside the
+ * normal project modal: same header, close button, animation and scroll lock.
+ * Left page = pictures + role, right page = the story. One column on narrow screens. Serif headings like the
+ * About journey. Each experience has its own accent (the same colours as its stop on the timeline).
+ */
+
+.project-modal--book {
+  --xp-accent: #4cc9ff;
+  --xp-accent-text: #6ab4ee;
+  --xp-paper: #171a25; /* right page */
+  --xp-paper-visual: #1c202d; /* left page, a shade apart */
+  --xp-ink: #eef1fa;
+  --xp-dim: rgba(228, 233, 246, 0.76);
+  --xp-rule: rgba(255, 255, 255, 0.1);
+  --xp-fold: rgba(0, 0, 0, 0.34);
+  --xp-serif: Georgia, "Times New Roman", serif;
+  --xp-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.white-mode .project-modal--book {
+  --xp-paper: #fbf8f2;
+  --xp-paper-visual: #f5f0e6;
+  --xp-ink: #15161c;
+  --xp-dim: rgba(21, 22, 28, 0.86);
+  --xp-rule: rgba(60, 45, 20, 0.16);
+  --xp-fold: rgba(70, 52, 20, 0.14);
+}
+
+/* the companies' own colours (same as their stops on the timeline). --xp-accent: lines, borders, tints;
+   --xp-accent-text: the readable shade for small text */
+.project-modal--book[data-accent="cobble"] {
+  --xp-accent: #e70b0c;
+  --xp-accent-text: #ff6b6b;
+}
+
+.project-modal--book[data-accent="cognizant"] {
+  --xp-accent: #3a88cc;
+  --xp-accent-text: #6ab4ee;
+}
+
+.white-mode .project-modal--book[data-accent="cobble"] {
+  --xp-accent: #e70b0c;
+  --xp-accent-text: #c20809;
+}
+
+.white-mode .project-modal--book[data-accent="cognizant"] {
+  --xp-accent: #184391;
+  --xp-accent-text: #184391;
+}
+
+/* ---------- the cover: the same modal box, a little wider ---------- */
+.project-modal--book .project-modal__content {
+  width: 94%;
+  max-width: 1060px;
+  background: var(--xp-paper);
+}
+
+.project-modal--book .project-modal__header {
+  z-index: 3;
+  padding: 1rem 1.5rem;
+  background: var(--xp-paper);
+  border-bottom: 1px solid color-mix(in srgb, var(--xp-accent) 65%, transparent);
+}
+
+.project-modal--book .project-modal__title {
+  font-family: var(--xp-serif);
+  font-weight: 400;
+  color: var(--xp-ink);
+}
+
+.project-modal--book .project-modal__title-text {
+  color: var(--xp-ink);
+}
+
+.project-modal--book .project-modal__close {
+  flex: 0 0 auto;
+  color: var(--xp-ink);
+}
+
+.project-modal--book .project-badge--header {
+  background: color-mix(in srgb, var(--xp-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--xp-accent) 55%, transparent);
+  color: var(--xp-accent-text);
+  box-shadow: none;
+  font-family: var(--body-font, "Poppins", sans-serif);
+}
+
+.project-modal--book .project-modal__content::-webkit-scrollbar-track {
+  background: var(--xp-paper);
+}
+
+.project-modal--book .project-modal__content::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--xp-accent) 70%, transparent);
+  border-color: var(--xp-paper);
+}
+
+.project-modal--book .project-modal__body {
+  padding: 0;
+}
+
+/* ---------- two pages and the centre fold ---------- */
+.xp {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  color: var(--xp-ink);
+}
+
+/* Cobble's story is the longer side, so its page is the wider one */
+.project-modal--book[data-accent="cobble"] .xp {
+  grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
+}
+
+/* the photograph is Cognizant's main picture, so its page is the wider one */
+.project-modal--book[data-accent="cognizant"] .xp {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+}
+
+.xp__page {
+  position: relative;
+  min-width: 0;
+  padding: 1.5rem 1.8rem 2rem;
+}
+
+.xp__page--visual {
+  background: var(--xp-paper-visual);
+  text-align: center;
+}
+
+/* the fold: each page darkens towards the spine, with a hairline between them */
+.xp__page--visual::after,
+.xp__page--story::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  pointer-events: none;
+}
+
+.xp__page--visual::after {
+  right: 0;
+  border-right: 1px solid var(--xp-rule);
+  background: linear-gradient(90deg, transparent, var(--xp-fold));
+}
+
+.xp__page--story::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--xp-fold), transparent);
+}
+
+/* ---------- left page ---------- */
+.xp__chapter {
+  margin: 0 0 0.8rem;
+  font-family: var(--xp-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--xp-accent-text);
+}
+
+.xp__logo {
+  display: inline-block;
+  margin-bottom: 0.85rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--xp-accent) 55%, transparent);
+  border-radius: 0.8rem;
+  background: #fefefe;
+  box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  line-height: 0;
+}
+
+.xp__logo-img {
+  display: block;
+  width: 180px;
+  height: auto;
+}
+
+.xp__role {
+  margin: 0 0 0.45rem;
+  font-family: var(--xp-serif);
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  font-weight: 400;
+  line-height: 1.22;
+  color: var(--xp-ink);
+}
+
+.xp__meta {
+  margin: 0;
+  font-family: var(--xp-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--xp-dim);
+}
+
+/* Cobble: the app screenshot, large */
+.xp__shot {
+  display: flex;
+  justify-content: center;
+  margin: 1.1rem 0 0;
+}
+
+.xp__shot-img {
+  width: auto;
+  max-width: 100%;
+  height: min(46vh, 440px);
+  object-fit: contain;
+  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.4));
+}
+
+/* Cognizant: the photograph under the logo and role, edge to edge across its page */
+.xp__photo {
+  margin: 1.2rem -1.8rem 0;
+}
+
+.xp__photo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.xp__photo figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.5rem 0;
+  font-family: var(--xp-serif);
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--xp-dim);
+}
+
+.xp__photo figcaption::before {
+  content: "";
+  width: 1.5rem;
+  height: 2px;
+  background: var(--xp-accent);
+}
+
+/* on a tall enough two-page view the left page stays in sight while the right page scrolls */
+@media (min-width: 900px) and (min-height: 700px) {
+  .xp__stick {
+    position: sticky;
+    top: var(--xp-head, 69px); /* exactly under the sticky header (measured when the popup opens) */
+  }
+}
+
+/* ---------- right page ---------- */
+.xp__story {
+  font-size: 0.875rem;
+  line-height: 1.58;
+  color: var(--xp-dim);
+}
+
+.xp__story p {
+  margin: 0 0 0.7rem;
+}
+
+.project-modal--book .xp__story .title-text,
+.project-modal--book .xp__story strong {
+  color: var(--xp-ink);
+}
+
+.project-modal--book .xp__story .description-text {
+  color: var(--xp-dim);
+}
+
+/* book touch: a drop cap on the opening paragraph */
+.xp__story > p:first-of-type::first-letter {
+  float: left;
+  padding: 0.28rem 0.5rem 0 0;
+  font-family: var(--xp-serif);
+  font-size: 2.9rem;
+  font-weight: 400;
+  line-height: 0.82;
+  color: var(--xp-accent-text);
+}
+
+.xp__story li {
+  margin: 0 0 0.18rem;
+}
+
+.xp__h {
+  margin: 0.9rem 0 0.5rem;
+  font-family: var(--xp-serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--xp-ink);
+}
+
+.xp__h::after {
+  content: "";
+  display: block;
+  width: 2.2rem;
+  height: 2px;
+  margin-top: 0.35rem;
+  background: var(--xp-accent);
+}
+
+.xp__page--story > .xp__story > .xp__h:first-child {
+  margin-top: 0;
+}
+
+.xp__group h6,
+.xp__key h6 {
+  margin: 0.65rem 0 0.22rem;
+  font-family: var(--body-font, "Poppins", sans-serif);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--xp-accent-text);
+}
+
+.xp__group ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.xp__group li::marker {
+  color: var(--xp-accent);
+}
+
+.xp__key {
+  margin: 0.9rem 0 0.2rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 3px solid var(--xp-accent);
+  border-radius: 0 0.7rem 0.7rem 0;
+  background: color-mix(in srgb, var(--xp-accent) 11%, transparent);
+}
+
+.xp__key h6 {
+  margin-top: 0;
+}
+
+.xp__key p {
+  margin: 0;
+  font-family: var(--xp-serif);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--xp-ink);
+}
+
+.xp__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp__tags li {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--xp-accent) 50%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--xp-accent) 10%, transparent);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: var(--xp-accent-text);
+}
+
+/* ---------- phones and narrow windows: one page after the other ---------- */
+@media (max-width: 899px) {
+  /* specific enough to beat the per-experience column widths above */
+  .project-modal--book[data-accent] .xp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-modal--book .project-modal__header {
+    padding: 0.8rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .project-modal--book .project-modal__title {
+    flex-wrap: wrap;
+    gap: 0.3rem 0.5rem;
+    font-size: 1.1rem;
+    line-height: 1.35;
+  }
+
+  .project-modal--book .project-badge--header {
+    margin-left: 0; /* it may wrap onto its own line */
+  }
+
+  .xp__page {
+    padding: 1.25rem 1.15rem 1.6rem;
+  }
+
+  .xp__photo {
+    margin: 1.1rem -1.15rem 0;
+  }
+
+  /* the fold now runs across, between the two pages */
+  .xp__page--visual::after {
+    top: auto;
+    left: 0;
+    width: auto;
+    height: 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--xp-rule);
+    background: linear-gradient(180deg, transparent, var(--xp-fold));
+  }
+
+  .xp__page--story::before {
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: 18px;
+    background: linear-gradient(180deg, var(--xp-fold), transparent);
+  }
+
+  .xp__shot-img {
+    height: min(50vh, 380px);
+  }
+}
