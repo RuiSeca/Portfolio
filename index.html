@@ -55,6 +55,14 @@
         <a href="#" class="nav__logo"> Rui <span>Seca</span> </a>
 
         <div class="nav__links" id="nav-links">
+          <!-- phone menu: name + close -->
+          <div class="nav__menu-top">
+            <span class="nav__menu-brand" aria-hidden="true">Rui <span>Seca</span></span>
+            <button type="button" class="nav__close" id="nav-close" aria-label="Close menu">
+              <i class="ri-close-line" aria-hidden="true"></i>
+            </button>
+          </div>
+
           <ul class="nav__list">
             <li class="nav__item">
               <a href="#home" class="nav__link">Home</a>
@@ -81,20 +89,20 @@
             </li>
           </ul>
 
-          <!-- Theme toggle inside mobile menu -->
-          <i class="ri-moon-line change-theme" id="theme-button-mobile"></i>
-
-          <div class="nav__close" id="nav-close">
-            <i class="ri-close-line"></i>
-          </div>
+          <!-- phone menu: light / dark switch (on = dark) -->
+          <button type="button" class="nav__theme" id="theme-button-mobile" role="switch" aria-checked="true">
+            <i class="ri-moon-line" aria-hidden="true"></i>
+            <span>Dark mode</span>
+            <span class="nav__switch" aria-hidden="true"></span>
+          </button>
         </div>
 
         <!-- Simple theme toggle icon (desktop only) -->
         <i class="ri-moon-line change-theme" id="theme-button"></i>
 
-        <div class="nav__toggle" id="nav-toggle">
-          <i class="ri-menu-line"></i>
-        </div>
+        <button type="button" class="nav__toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <i class="ri-menu-line" aria-hidden="true"></i>
+        </button>
       </nav>
     </header>
     <!--==================== MAIN ====================-->

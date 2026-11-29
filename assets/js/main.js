@@ -1,39 +1,61 @@
-/*=============== SHOW MENU ===============*/
+/*=============== MOBILE MENU (full screen, up to 767px) ===============*/
 const navMenu = document.getElementById("nav-links"),
   navToggle = document.getElementById("nav-toggle"),
-  navClose = document.getElementById("nav-close");
+  navClose = document.getElementById("nav-close"),
+  navHeader = document.getElementById("header");
 
-/*=============== MENU SHOW ===============*/
-if (navToggle) {
-  navToggle.addEventListener("click", () => {
-    navMenu.classList.add("nav__open"); // Add class to show the menu
-  });
-}
+const isMenuOpen = () => !!navMenu && navMenu.classList.contains("nav__open");
 
-/*=============== MENU HIDDEN ===============*/
-if (navClose) {
-  navClose.addEventListener("click", () => {
-    navMenu.classList.remove("nav__open"); // Remove class to hide the menu
-  });
-}
-
-/*=============== REMOVE MENU MOBILE ===============*/
-const navLink = document.querySelectorAll(".nav__link");
-
-const linksAction = () => {
-  navMenu.classList.remove("nav__open"); // Hide menu on link click
-};
-
-// Add event listener to each nav link
-navLink.forEach((n) => n.addEventListener("click", linksAction));
-
-/*=============== CLOSE MENU ON SCROLL ===============*/
-window.addEventListener("scroll", () => {
-  if (navMenu.classList.contains("nav__open")) {
-    navMenu.classList.remove("nav__open"); // Close the menu when scrolling
+// One function opens and closes the menu. The class goes on the menu (its look), on <html> (freezes the page
+// and hides the chat bubble) and on the header (cancels the transform a piano key press leaves there).
+function setMenu(open, { restoreFocus = false } = {}) {
+  if (!navMenu || open === isMenuOpen()) return;
+  navMenu.classList.toggle("nav__open", open);
+  document.documentElement.classList.toggle("menu-open", open);
+  navHeader.classList.toggle("menu-open", open);
+  navToggle.setAttribute("aria-expanded", String(open));
+  if (open) {
+    scrollActive(); // highlight the section you are in right now
+    navClose.focus({ preventScroll: true });
+  } else if (restoreFocus) {
+    navToggle.focus({ preventScroll: true });
   }
+}
 
-  // Show header when user scrolls (after piano key interaction)
+if (navMenu && navToggle && navClose) {
+  navToggle.addEventListener("click", () => setMenu(true));
+  navClose.addEventListener("click", () => setMenu(false, { restoreFocus: true }));
+
+  // a tap on a link closes the menu first (so the page can move again), then the link scrolls to its section
+  navMenu.querySelectorAll(".nav__link").forEach((link) => link.addEventListener("click", () => setMenu(false)));
+
+  document.addEventListener("keydown", (e) => {
+    if (!isMenuOpen()) return;
+    if (e.key === "Escape") {
+      setMenu(false, { restoreFocus: true });
+    } else if (e.key === "Tab") {
+      // keep keyboard focus inside the menu while it covers the page
+      const items = [...navMenu.querySelectorAll("a[href], button")];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !navMenu.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !navMenu.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // turning the phone or widening the window brings back the desktop header
+  window.matchMedia("(min-width: 768px)").addEventListener("change", (e) => {
+    if (e.matches) setMenu(false);
+  });
+}
+
+/*=============== BRING THE HEADER BACK ON SCROLL (after a piano key hid it) ===============*/
+window.addEventListener("scroll", () => {
   const header = document.getElementById("header");
   if (header && header.style.transform === "translateY(-100%)") {
     header.style.transform = "translateY(0)";
@@ -364,57 +386,34 @@ function initializeTheme() {
   }
 }
 
+// keep both theme controls in step: the desktop icon and the "Dark mode" switch in the phone menu
+function syncThemeUI() {
+  const light = document.body.classList.contains("white-mode");
+  const [icon, other] = light ? ["ri-sun-line", "ri-moon-line"] : ["ri-moon-line", "ri-sun-line"];
+  const desktop = document.getElementById("theme-button");
+  const mobile = document.getElementById("theme-button-mobile");
+  if (desktop) {
+    desktop.classList.remove(other);
+    desktop.classList.add(icon);
+  }
+  if (mobile) {
+    mobile.setAttribute("aria-checked", String(!light));
+    const mobileIcon = mobile.querySelector("i");
+    if (mobileIcon) mobileIcon.className = icon;
+  }
+}
+
 // Function to toggle between themes
 function toggleMode() {
-  const body = document.body;
-  const themeButton = document.getElementById("theme-button");
-  const themeButtonMobile = document.getElementById("theme-button-mobile");
-
-  body.classList.toggle("white-mode");
-
-  // Change icon based on current theme for both buttons
-  if (body.classList.contains("white-mode")) {
-    localStorage.setItem("theme", "white");
-    if (themeButton) {
-      themeButton.classList.remove("ri-moon-line");
-      themeButton.classList.add("ri-sun-line");
-    }
-    if (themeButtonMobile) {
-      themeButtonMobile.classList.remove("ri-moon-line");
-      themeButtonMobile.classList.add("ri-sun-line");
-    }
-  } else {
-    localStorage.setItem("theme", "dark");
-    if (themeButton) {
-      themeButton.classList.remove("ri-sun-line");
-      themeButton.classList.add("ri-moon-line");
-    }
-    if (themeButtonMobile) {
-      themeButtonMobile.classList.remove("ri-sun-line");
-      themeButtonMobile.classList.add("ri-moon-line");
-    }
-  }
+  const light = document.body.classList.toggle("white-mode");
+  localStorage.setItem("theme", light ? "white" : "dark");
+  syncThemeUI();
 }
 
 // Initialize theme when page loads
 document.addEventListener("DOMContentLoaded", () => {
   initializeTheme();
-
-  // Update icon on initial load for both buttons
-  const body = document.body;
-  const themeButton = document.getElementById("theme-button");
-  const themeButtonMobile = document.getElementById("theme-button-mobile");
-
-  if (body.classList.contains("white-mode")) {
-    if (themeButton) {
-      themeButton.classList.remove("ri-moon-line");
-      themeButton.classList.add("ri-sun-line");
-    }
-    if (themeButtonMobile) {
-      themeButtonMobile.classList.remove("ri-moon-line");
-      themeButtonMobile.classList.add("ri-sun-line");
-    }
-  }
+  syncThemeUI();
 });
 
 // Add click listeners to both theme buttons
@@ -3627,27 +3626,20 @@ window.addEventListener("scroll", () => {
   }
 });
 
-// Active link on scroll
+// Active link on scroll (the desktop underline and the "you are here" mark in the phone menu)
 const sections = document.querySelectorAll("section[id]");
 
+// The current section is the last one that has reached the upper part of the screen. (The old rule compared
+// scroll offsets with a strict ">" and was off by a pixel right after a link had jumped to a section, so the
+// previous one stayed highlighted.)
 function scrollActive() {
-  const scrollY = window.pageYOffset;
-
-  sections.forEach((current) => {
-    const sectionHeight = current.offsetHeight;
-    const sectionTop = current.offsetTop - 100;
-    const sectionId = current.getAttribute("id");
-    const navLink = document.querySelector(
-      ".nav__link[href*=" + sectionId + "]"
-    );
-
-    if (navLink) {
-      if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-        navLink.classList.add("active");
-      } else {
-        navLink.classList.remove("active");
-      }
-    }
+  const line = window.innerHeight * 0.35;
+  let currentId = "";
+  sections.forEach((section) => {
+    if (section.getBoundingClientRect().top <= line) currentId = section.getAttribute("id");
+  });
+  document.querySelectorAll(".nav__link").forEach((link) => {
+    link.classList.toggle("active", link.getAttribute("href") === "#" + currentId);
   });
 }
 

@@ -241,6 +241,21 @@
   display: none;
 }
 
+/* the menu's buttons are real <button>s: no browser button styling */
+.nav__toggle,
+.nav__close,
+.nav__theme {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* Mobile menu button */
 .nav__toggle {
   display: none;
@@ -259,36 +274,71 @@
   transform: scale(1.1);
 }
 
-/* Hide toggle when menu is open */
-.nav__links.nav__open ~ .nav__toggle {
-  display: none !important;
-}
-
 /* Hide close button on desktop */
 .nav__close {
   display: none;
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: var(--title-color);
-  padding: 0.5rem;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-  z-index: 100;
+  transition: transform 0.3s ease;
 }
 
 .nav__close:hover {
-  background: rgba(255, 255, 255, 0.1);
   transform: rotate(90deg);
 }
 
-/* Responsive */
+/* Parts of the phone menu that the desktop header doesn't show */
+.nav__menu-top,
+.nav__theme {
+  display: none;
+}
+
+/* ==================== PHONES: FULL-SCREEN MENU ==================== */
 @media screen and (max-width: 767px) {
   /* Reset nav layout for mobile */
   .nav {
     justify-content: space-between;
+  }
+
+  /* The closed pill looks as before, but it is drawn on a layer BEHIND the bar. On .nav itself its
+     backdrop-filter made the browser position the "fixed" menu against the pill instead of the screen,
+     so the menu floated around like an island. */
+  .nav::after {
+    content: "";
+    position: absolute;
+    inset: -1px; /* over .nav's own (transparent) 1px border */
+    z-index: -1;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    pointer-events: none;
+    transition: background 1.8s cubic-bezier(0.4, 0, 0.2, 1),
+                backdrop-filter 1.8s cubic-bezier(0.4, 0, 0.2, 1),
+                border 1.8s cubic-bezier(0.4, 0, 0.2, 1),
+                border-radius 1.8s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .header.scrolled .nav,
+  .white-mode .header.scrolled .nav {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-color: transparent;
+  }
+
+  .header.scrolled .nav::after {
+    border-radius: 100px;
+    background: rgba(20, 20, 30, 0.9);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .white-mode .header.scrolled .nav::after {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   }
 
   /* Show mobile menu button */
@@ -303,87 +353,268 @@
     display: none !important;
   }
 
-  /* Show close button ONLY inside mobile menu */
-  .nav__links .nav__close {
-    display: block;
-  }
-
-  /* Hide any close button that might appear outside the menu */
-  .nav > .nav__close {
-    display: none !important;
-  }
-
+  /* ---------- the menu: covers the whole screen, on the page's own background ---------- */
   .nav__links {
+    --menu-line: rgba(255, 255, 255, 0.1);
+    --menu-fill: rgba(255, 255, 255, 0.04);
+    --menu-active: #ff6b6b; /* the site red, lighter, so it reads on the dark background */
     position: fixed;
-    top: 0;
-    right: -100%;
-    width: 300px;
-    height: 100vh;
-    background: rgba(20, 20, 30, 0.98);
-    -webkit-backdrop-filter: blur(30px);
-    backdrop-filter: blur(30px);
-    padding: 5rem 2rem 3rem;
-    transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: -4px 0 30px rgba(0, 0, 0, 0.3);
+    inset: 0;
+    z-index: 999999;
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
     order: initial;
     flex: initial;
-    justify-content: flex-start;
-    z-index: 999999;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh; /* the visible height, with or without the phone's address bar */
+    padding: env(safe-area-inset-top, 0px) 1.5rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    background: var(--body-color);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    /* closed */
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
   }
 
   .white-mode .nav__links {
-    background: rgba(255, 255, 255, 0.98);
-    -webkit-backdrop-filter: blur(30px);
-    backdrop-filter: blur(30px);
-    box-shadow: -4px 0 30px rgba(0, 0, 0, 0.1);
+    --menu-line: rgba(0, 0, 0, 0.1);
+    --menu-fill: rgba(0, 0, 0, 0.03);
+    --menu-active: var(--first-color);
   }
 
   .nav__links.nav__open {
-    right: 0 !important;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
   }
 
+  /* name + close button, where the bar's name and menu button are */
+  .nav__menu-top {
+    position: sticky; /* the close button stays in reach when a very short screen scrolls the menu */
+    top: 0;
+    z-index: 1;
+    background: var(--body-color);
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+    border-bottom: 1px solid var(--menu-line);
+  }
+
+  .nav__menu-brand {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--title-color);
+  }
+
+  .nav__menu-brand span {
+    color: var(--first-color);
+  }
+
+  .nav__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.6rem;
+    border-radius: 12px;
+    font-size: 1.6rem;
+    color: var(--title-color);
+    cursor: pointer;
+  }
+
+  /* numbered links, one per row */
   .nav__list {
+    flex: 0 0 auto;
     flex-direction: column;
     gap: 0;
     width: 100%;
+    margin: 0.25rem 0 1.25rem;
+    counter-reset: menu-item;
   }
 
   .nav__item {
     width: 100%;
+    border-bottom: 1px solid var(--menu-line);
+    counter-increment: menu-item;
   }
 
   .nav__link {
-    display: block;
-    width: 100%;
-    padding: 1rem 1.5rem;
-    border-radius: 12px;
-    margin-bottom: 0.5rem;
-    font-size: 1.1rem;
-  }
-
-  /* Theme toggle inside mobile menu - in a container */
-  .nav__links .change-theme {
     display: flex;
-    width: auto;
-    padding: 1rem;
-    margin-top: auto;
-    margin-bottom: 3rem;
-    align-self: center;
-    justify-content: center;
     align-items: center;
-    font-size: 1.5rem;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    min-width: 120px;
-    flex-shrink: 0;
+    gap: 1.1rem;
+    width: 100%;
+    min-height: 3.5rem;
+    margin: 0;
+    padding: 0.55rem 0.25rem;
+    border-radius: 0;
+    font-size: clamp(1.35rem, 6.4vw, 1.7rem);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--title-color);
+    transition: color 0.2s ease;
   }
 
-  .white-mode .nav__links .change-theme {
-    background: rgba(0, 0, 0, 0.03);
-    border: 1px solid rgba(0, 0, 0, 0.1);
+  .nav__link:hover {
+    transform: none;
+  }
+
+  /* the desktop underline glow becomes the row's number */
+  .nav__link::before,
+  .nav__link:hover::before,
+  .nav__link.active::before {
+    content: counter(menu-item, decimal-leading-zero);
+    position: static;
+    width: 2.2ch;
+    height: auto;
+    transform: none;
+    background: none;
+    box-shadow: none;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--title-color) 68%, transparent);
+  }
+
+  /* where you are now */
+  .nav__link.active,
+  .nav__link.active::before {
+    color: var(--menu-active);
+  }
+
+  .nav__link.active::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--first-color);
+  }
+
+  /* the light / dark switch, pinned to the bottom */
+  .nav__theme {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    min-height: 3.5rem;
+    margin-top: auto;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--menu-line);
+    border-radius: 1rem;
+    background: var(--menu-fill);
+    font-family: var(--body-font, "Poppins", sans-serif);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--title-color);
+    cursor: pointer;
+  }
+
+  .nav__theme i {
+    font-size: 1.25rem;
+  }
+
+  .nav__switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 3rem;
+    height: 1.7rem;
+    margin-left: auto;
+    border-radius: 999px;
+    background: rgba(128, 128, 142, 0.55);
+    transition: background 0.2s ease;
+  }
+
+  .nav__switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(1.7rem - 6px);
+    height: calc(1.7rem - 6px);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease;
+  }
+
+  .nav__theme[aria-checked="true"] .nav__switch {
+    background: var(--first-color);
+  }
+
+  .nav__theme[aria-checked="true"] .nav__switch::after {
+    transform: translateX(1.3rem);
+  }
+
+  .nav__close:focus-visible,
+  .nav__theme:focus-visible,
+  .nav__link:focus-visible {
+    outline: 2px solid var(--first-color);
+    outline-offset: 2px;
+  }
+
+  /* the rows arrive one after another */
+  .nav__open .nav__item {
+    animation: nav-item-in 0.35s ease backwards;
+  }
+
+  .nav__open .nav__item:nth-child(2) { animation-delay: 0.035s; }
+  .nav__open .nav__item:nth-child(3) { animation-delay: 0.07s; }
+  .nav__open .nav__item:nth-child(4) { animation-delay: 0.105s; }
+  .nav__open .nav__item:nth-child(5) { animation-delay: 0.14s; }
+  .nav__open .nav__item:nth-child(6) { animation-delay: 0.175s; }
+
+  @keyframes nav-item-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  /* ---------- while the menu is open ---------- */
+  /* a piano key press leaves a transform on the header, which would trap the menu inside it;
+     the raised z-index covers the piano's hand hint (project popups stay above) */
+  .header.menu-open {
+    transform: none !important;
+    z-index: 900;
+  }
+
+  html.menu-open {
+    overflow: hidden; /* the page behind stays put */
+  }
+
+  /* the chat bubble sits above everything and would cover the theme switch */
+  html.menu-open [id^="drift-"],
+  html.menu-open iframe[class*="drift"] {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .nav__links,
+  .nav__links.nav__open,
+  .nav__switch,
+  .nav__switch::after {
+    transform: none;
+    transition: none;
+  }
+
+  .nav__theme[aria-checked="true"] .nav__switch::after {
+    transform: translateX(1.3rem);
+  }
+
+  .nav__open .nav__item {
+    animation: none;
   }
 }
 
@@ -395,10 +626,6 @@
 
   .nav__logo {
     font-size: 1.1rem;
-  }
-
-  .nav__links {
-    width: 280px;
   }
 }
 
