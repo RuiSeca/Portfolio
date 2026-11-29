@@ -3512,6 +3512,25 @@ html {
   bottom: 112px;
 }
 
+/* Phones (upright or sideways): the button sits right in the corner. The chat launcher showed nothing at this
+   size, yet its invisible box covered the corner and took the taps, so it is switched off here. */
+@media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 500px) {
+  #scrollTopButton,
+  .has-chat-launcher #scrollTopButton {
+    right: calc(env(safe-area-inset-right, 0px) + 16px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  #drift-frame-controller {
+    display: none !important;
+  }
+
+  /* room under the last footer line, so the button never sits on top of it */
+  .footer__bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 3.75rem);
+  }
+}
+
 #scrollTopButton:focus-visible {
   outline: 2px solid #4cc9ff;
   outline-offset: 3px;
