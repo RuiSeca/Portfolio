@@ -2187,6 +2187,164 @@ body.modal-open {
   border: 0;
 }
 
+/* ---------- video in the popup: real shape, Full screen button ---------- */
+.project-modal__media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.video-stage {
+  position: relative;
+  width: 100%;
+}
+
+.project-modal__media .project-modal__video {
+  margin-bottom: 0;
+}
+
+/* a video with its own shape (videoSize in projectData), centred and as tall as the popup comfortably allows:
+   what is left of the popup under its header (--xp-head, measured on open), keeping the Full screen button in view */
+.project-modal__video.project-modal__video--shaped {
+  --video-max-h: max(300px, min(68vh, calc(90vh - var(--xp-head, 90px) - 6.5rem)));
+  width: min(100%, calc(var(--video-max-h) * var(--video-w) / var(--video-h)));
+  height: auto;
+  aspect-ratio: var(--video-w) / var(--video-h);
+  padding-bottom: 0;
+  margin-inline: auto;
+}
+
+@media screen and (max-width: 768px) {
+  .project-modal__video.project-modal__video--shaped {
+    --video-max-h: max(300px, min(68vh, calc(85vh - var(--xp-head, 110px) - 6.5rem))); /* phone popup: 85vh */
+  }
+}
+
+.video-fs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--first-color) 65%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--first-color) 16%, transparent);
+  color: var(--title-color);
+  font: 600 0.9rem/1 var(--body-font, "Poppins", sans-serif);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.video-fs-btn:hover {
+  background: color-mix(in srgb, var(--first-color) 30%, transparent);
+}
+
+.video-fs-btn i {
+  font-size: 1.15rem;
+}
+
+.video-stage--story {
+  width: 100%;
+  height: 100%;
+}
+
+.story-fs-btn {
+  position: absolute;
+  top: 40px;
+  right: 72px;
+  z-index: 10;
+  padding: 8px;
+  border: none;
+  background: none;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 768px) {
+  .story-fs-btn {
+    top: 20px;
+    right: 58px;
+  }
+}
+
+/* ---------- full screen: the browser's own (.is-native-full) or fill-the-screen (.is-expanded) ---------- */
+.video-stage__exit {
+  display: none;
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  left: 0.75rem; /* top left: Google's pop-out icon sits top right */
+  z-index: 3;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.video-stage.is-expanded {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.video-stage.is-expanded,
+.video-stage.is-native-full {
+  display: flex;
+  background: #000;
+}
+
+.video-stage.is-expanded .video-stage__exit,
+.video-stage.is-native-full .video-stage__exit {
+  display: flex;
+}
+
+.video-stage.is-expanded .project-modal__video,
+.video-stage.is-native-full .project-modal__video {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  margin: 0;
+  padding-bottom: 0;
+  border-radius: 0;
+  background: #000;
+}
+
+.video-stage.is-expanded .modal-video,
+.video-stage.is-native-full .modal-video {
+  width: 100%;
+  height: 100%;
+  pointer-events: auto !important; /* the story keeps taps off the video; full screen needs the player's controls */
+}
+
+/* the popups' own zoom/slide transforms would trap the fill-the-screen video inside their box */
+.project-modal.has-expanded-video .project-modal__content {
+  transform: none !important;
+  animation: none !important;
+  transition: none !important; /* instantly: while the zoom eased out it still trapped the video (seen in WebKit) */
+}
+
+.story-modal.has-expanded-video .story-modal-content {
+  transform: none !important;
+  transition: none;
+  perspective: none;
+  will-change: auto;
+  overflow: visible;
+}
+
 .loading-container {
   display: flex;
   flex-direction: column;

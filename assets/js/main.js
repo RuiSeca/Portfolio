@@ -505,6 +505,7 @@ const projectData = {
   `,
     videoUrl:
       "https://drive.google.com/file/d/1EOUdArkYZ9lFH8wQ-2V0UgOaO_bMAsvu/preview", // Hosted externally (solarvitaapp-preview.mp4)
+    videoSize: [1080, 2246], // tall phone recording: the popup shows it in its real shape (16:9 without this)
     liveUrl:
       "https://appetize.io/app/b_rxogvdttof7mtfketikb3um234?device=pixel7&osVersion=13.0",
     githubUrl: "https://github.com/RuiSeca/SolarVita",
@@ -1108,7 +1109,13 @@ function openProjectModal(projectId) {
     ${
       project.videoUrl
         ? `
-        <div class="project-modal__video">
+        <div class="project-modal__media">
+          <div class="video-stage">
+        <div class="project-modal__video${
+          project.videoSize
+            ? ` project-modal__video--shaped" style="--video-w: ${project.videoSize[0]}; --video-h: ${project.videoSize[1]}`
+            : ""
+        }">
           <div class="loading-container">
             <div class="spinner">
               <div class="spinnerin"></div>
@@ -1122,9 +1129,17 @@ function openProjectModal(projectId) {
 
           ${
             driveEmbedUrl
-              ? `<iframe class="project-iframe" src="${driveEmbedUrl}" title="${project.title} preview" allow="encrypted-media" loading="lazy"></iframe>`
+              ? `<iframe class="project-iframe" src="${driveEmbedUrl}" title="${project.title} preview" allow="encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe>`
               : `<video src="${project.videoUrl}" controls playsinline webkit-playsinline></video>`
           }
+        </div>
+            <button type="button" class="video-stage__exit" data-video-exit aria-label="Exit full screen">
+              <i class="ri-close-line" aria-hidden="true"></i>
+            </button>
+          </div>
+          <button type="button" class="video-fs-btn" data-video-fullscreen>
+            <i class="ri-fullscreen-line" aria-hidden="true"></i> Full screen
+          </button>
         </div>
       `
         : ""
@@ -1176,6 +1191,10 @@ function openProjectModal(projectId) {
     });
   }
 
+  // keep Google's player uncropped in narrow boxes (see fitPlayerFrame); also covers resizing and full screen
+  const playerBox = modalBody.querySelector(".project-modal__video");
+  if (playerBox && playerBox.querySelector("iframe")) new ResizeObserver(() => fitPlayerFrame(playerBox)).observe(playerBox);
+
   // Hide loader when Drive iframe loads
   const iframe = modalBody.querySelector(".project-iframe");
   if (iframe) {
@@ -1196,6 +1215,10 @@ function openProjectModal(projectId) {
 
 function closeProjectModal() {
   const modal = document.getElementById("projectModal");
+
+  // leave any full-screen view, and take the video out so it can't keep playing behind the closed popup
+  resetVideoFull();
+  modal.querySelectorAll(".project-modal__body iframe, .project-modal__body video").forEach((el) => el.remove());
 
   // Remove modal-open class
   document.body.classList.remove("modal-open");
@@ -1240,6 +1263,86 @@ if (fixedActionBtn) {
 
 /*=============== STORY MODAL  ===============*/
 // Define the StoryViewer class
+// Google's Drive player never draws narrower than 320px: in a narrower box it just cuts off the right-hand side of
+// the picture. So in a narrow box the frame is drawn 320px wide and scaled down to fit.
+const PLAYER_MIN_WIDTH = 320;
+function fitPlayerFrame(box) {
+  const frame = box.querySelector("iframe");
+  const width = box.clientWidth;
+  const height = box.clientHeight;
+  if (!frame || !width || !height) return;
+  const scale = Math.min(1, width / PLAYER_MIN_WIDTH);
+  const narrow = scale < 1;
+  frame.style.width = narrow ? width / scale + "px" : "";
+  frame.style.height = narrow ? height / scale + "px" : "";
+  frame.style.transformOrigin = narrow ? "0 0" : "";
+  frame.style.transform = narrow ? "scale(" + scale + ")" : "";
+}
+
+/*=============== VIDEO FULL SCREEN (project popup + story viewer) ===============*/
+// True full screen where the browser allows it for a whole element (computers, Android, iPad). iPhone Safari
+// doesn't, so there the video "stage" fills the screen with CSS instead. The video's frame is never moved or
+// replaced, so it doesn't reload and keeps playing.
+const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+
+function expandVideoStage(stage, on) {
+  stage.classList.toggle("is-expanded", on);
+  const host = stage.closest(".project-modal, .story-modal");
+  if (host) host.classList.toggle("has-expanded-video", on);
+}
+
+function openVideoFull(stage) {
+  const request = stage.requestFullscreen || stage.webkitRequestFullscreen;
+  const allowed = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  if (!request || !allowed) {
+    expandVideoStage(stage, true);
+    return;
+  }
+  const result = request.call(stage);
+  if (result && result.catch) result.catch(() => expandVideoStage(stage, true));
+}
+
+function closeVideoFull(stage) {
+  if (fullscreenElement() === stage) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else expandVideoStage(stage, false);
+}
+
+function resetVideoFull() {
+  document.querySelectorAll(".video-stage").forEach((stage) => {
+    if (stage.classList.contains("is-expanded") || fullscreenElement() === stage) closeVideoFull(stage);
+  });
+}
+
+document.addEventListener("click", (e) => {
+  const openButton = e.target.closest("[data-video-fullscreen]");
+  if (openButton) {
+    const area = openButton.closest(".project-modal__media, .story-modal-content");
+    const stage = area && area.querySelector(".video-stage");
+    if (stage) openVideoFull(stage);
+    return;
+  }
+  const exitButton = e.target.closest("[data-video-exit]");
+  if (exitButton) closeVideoFull(exitButton.closest(".video-stage"));
+});
+
+["fullscreenchange", "webkitfullscreenchange"].forEach((type) =>
+  document.addEventListener(type, () => {
+    document.querySelectorAll(".video-stage").forEach((stage) => stage.classList.toggle("is-native-full", fullscreenElement() === stage));
+  })
+);
+
+// Escape leaves the fill-the-screen view first (before the story viewer's own Escape closes the whole story)
+window.addEventListener(
+  "keydown",
+  (e) => {
+    const stage = document.querySelector(".video-stage.is-expanded");
+    if (e.key !== "Escape" || !stage) return;
+    e.stopImmediatePropagation();
+    closeVideoFull(stage);
+  },
+  true
+);
+
 function StoryViewer(projects, swiper) {
   // Initialize properties
   this.projects = projects;
@@ -1641,6 +1744,7 @@ StoryViewer.prototype.close = function () {
     cancelAnimationFrame(this.animationFrameId);
     this.animationFrameId = null;
   }
+  resetVideoFull();
   this.modal.classList.add("hidden");
   // For iframe, just clear the src to stop playback
   this.video.src = "";

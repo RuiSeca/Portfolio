@@ -669,8 +669,17 @@
             <div class="story-menu-item" data-action="live-demo" role="menuitem">Live Demo</div>
           </div>
       
-          <iframe id="modal-video" class="modal-video" allow="autoplay; encrypted-media" aria-label="Story Video"></iframe>
+          <div class="video-stage video-stage--story">
+            <iframe id="modal-video" class="modal-video" allow="autoplay; encrypted-media; fullscreen" allowfullscreen aria-label="Story Video"></iframe>
+            <button type="button" class="video-stage__exit" data-video-exit aria-label="Exit full screen">
+              <i class="ri-close-line" aria-hidden="true"></i>
+            </button>
+          </div>
       
+          <!-- in the top strip, which the viewer ignores for taps -->
+          <button type="button" class="story-fs-btn" data-video-fullscreen aria-label="Full screen">
+            <i class="ri-fullscreen-line" aria-hidden="true"></i>
+          </button>
           <button class="close-btn" aria-label="Close Story">×</button>
           <button class="menu-btn" aria-label="Open Menu">⋮</button>
       
