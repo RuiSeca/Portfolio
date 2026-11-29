@@ -328,6 +328,46 @@ html.egg-open iframe[class*="drift"] {
   outline-offset: 3px;
 }
 
+/* ---------- the way out: the way in, reversed ----------
+   The video and message drift into the distance and the clouds come back to full strength while the camera pulls
+   back (music-easter-egg.js moves the clouds and stars); then space fades and the website is there. */
+.egg--leaving::after {
+  content: ""; /* holds a scrolled-down small screen where it is while the content shrinks */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: var(--egg-height, 100%);
+  pointer-events: none;
+}
+
+.egg--leaving .egg__content {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.3);
+  transition: transform 1.3s cubic-bezier(0.55, 0, 0.35, 1), opacity 1s ease 0.25s;
+}
+
+.egg--leaving .egg__nebula {
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+.egg--leaving .egg__close,
+.egg--leaving .egg__skip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.egg.egg--leaving.is-out {
+  transition-duration: 0.9s;
+}
+
+.egg.egg--hurry.is-out {
+  transition-duration: 0.3s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .egg,
   .egg.is-out,

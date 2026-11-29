@@ -2,6 +2,7 @@
  * Listen to one of the piano tracks (Wonder or Divenire) to the very end: the site fades into space, flies
  * through a nebula past one line about Rui, settles into a night sky that says thank you, and plays a video of
  * Rui playing "Can't Help Falling in Love". A tap / click / Space / Enter skips the flight.
+ * Leaving reverses the trip: the video drifts into the distance and the camera pulls back to the website.
  *   - Once per visit (a new visit can find it again).
  *   - The video only starts downloading once a visitor is past 60% of a song; the nebula is painted then too.
  *   - It waits while a project popup, the story viewer, the phone menu or a full-screen video is open,
@@ -14,6 +15,12 @@
   const PRELOAD_AT = 0.6; // share of a song after which the video starts downloading
   const BEAT_MS = 900; // a quiet moment between the last note and the sky
   const FLIGHT_MS = 6000; // the flight through the nebula
+  // the way out (ms after leaving): the camera pulls back for PULL_MS; the website is drawn again just before
+  // space starts to fade; pressing again after HURRY_MS finishes at once (a double-click doesn't)
+  const PULL_MS = 2200;
+  const UNCOVER_MS = 1300;
+  const REVEAL_MS = 1500;
+  const HURRY_MS = 400;
 
   let shown = false; // once per visit
   let waiting = false; // a song finished, but something else is on screen
@@ -217,7 +224,8 @@
     let stars = [];
     let meteor = null;
     let nextMeteor = Infinity;
-    let flight = null; // { start, duration, onStep, onEnd }
+    let flight = null; // { start, duration, onStep, onEnd, back }
+    let due = 0; // pulling back: stars waiting to come in from the edges
     let width = 0;
     let height = 0;
     let raf = 0;
@@ -249,20 +257,45 @@
       if (calm()) draw(0, 0);
     };
 
-    // rush: how fast the stars are streaming outwards (share of their distance from the centre, per second)
+    // pulling back, the stars gather towards the middle: new ones come in from the screen's edges and take the
+    // place of those that have gone furthest into the distance
+    const refill = (amount) => {
+      due += stars.length * 1.2 * amount;
+      for (; due >= 1; due--) {
+        let sunk = 0; // the star nearest the middle
+        let closest = Infinity;
+        for (let i = 0; i < stars.length; i++) {
+          const d = (stars[i].x - width / 2) ** 2 + (stars[i].y - height / 2) ** 2;
+          if (d < closest) {
+            closest = d;
+            sunk = i;
+          }
+        }
+        // a random point along the four edges
+        const along = Math.random() * 2 * (width + height);
+        stars[sunk] =
+          along < 2 * width
+            ? newStar(along % width, along < width ? 0 : height)
+            : newStar(along < 2 * width + height ? 0 : width, (along - 2 * width) % height);
+      }
+    };
+
+    // rush: how fast the stars are streaming outwards, or inwards when negative (share of their distance from
+    // the centre, per second)
     function draw(time, rush, dt = 0) {
       ctx.clearRect(0, 0, width, height);
       const cx = width / 2;
       const cy = height / 2;
+      if (rush < 0) refill(-rush * dt);
       for (let i = 0; i < stars.length; i++) {
         let s = stars[i];
         let tail = 0;
-        if (rush > 0) {
+        if (rush !== 0) {
           const move = rush * s.depth;
           s.x += (s.x - cx) * move * dt;
           s.y += (s.y - cy) * move * dt;
-          tail = move * 0.09;
-          if (s.x < -20 || s.x > width + 20 || s.y < -20 || s.y > height + 20) {
+          tail = move * 0.09; // the streak trails behind, whichever way the star is going
+          if (rush > 0 && (s.x < -20 || s.x > width + 20 || s.y < -20 || s.y > height + 20)) {
             // flown past: a new one comes out of the distance, near the middle
             const angle = Math.random() * Math.PI * 2;
             const radius = 12 + Math.random() * Math.min(width, height) * 0.22;
@@ -270,7 +303,9 @@
           }
         }
         const twinkle = calm() ? 1 : 0.72 + 0.28 * Math.sin(s.phase + (time / 1000) * s.speed);
-        ctx.globalAlpha = s.a * twinkle;
+        // pulling back, stars dim as they sink into the distance near the middle
+        const distant = rush < 0 ? clamp(Math.hypot(s.x - cx, s.y - cy) / (Math.min(width, height) * 0.18)) : 1;
+        ctx.globalAlpha = s.a * twinkle * distant;
         const colour = s.warm ? "#ffe2b0" : "#e8eeff";
         const dx = (s.x - cx) * tail;
         const dy = (s.y - cy) * tail;
@@ -319,10 +354,16 @@
         // (a frame's timestamp can be a little older than the moment the flight was launched)
         const elapsed = Math.max(0, time - flight.start);
         const p = clamp(elapsed / flight.duration);
-        // sets off, cruises, then eases to a stop: the movement lasts the whole way through
-        rush = 1.15 * Math.pow(Math.sin(Math.PI * Math.min(1, p * 0.92 + 0.04)), 0.7) * (1 - smooth(0.82, 1, p));
         const travel = 0.4 * p + 0.6 * (0.5 - 0.5 * Math.cos(Math.PI * p));
-        flight.onStep(travel, smooth(0, 1400, elapsed));
+        if (flight.back) {
+          // the same path in reverse, quicker: under way at once, easing off as the website appears
+          rush = -1.5 * Math.pow(Math.sin(Math.PI * (0.08 + 0.84 * p)), 0.7);
+          flight.onStep(1 - travel, 1);
+        } else {
+          // sets off, cruises, then eases to a stop: the movement lasts the whole way through
+          rush = 1.15 * Math.pow(Math.sin(Math.PI * Math.min(1, p * 0.92 + 0.04)), 0.7) * (1 - smooth(0.82, 1, p));
+          flight.onStep(travel, smooth(0, 1400, elapsed));
+        }
         if (p >= 1) {
           const { onEnd } = flight;
           land();
@@ -356,6 +397,11 @@
       fly(duration, onStep, onEnd) {
         flight = { start: performance.now(), duration, onStep, onEnd };
       },
+      pullBack(duration, onStep) {
+        meteor = null;
+        nextMeteor = Infinity;
+        flight = { start: performance.now(), duration, onStep, onEnd: () => {}, back: true };
+      },
       land,
       stop() {
         cancelAnimationFrame(raf);
@@ -364,7 +410,28 @@
     };
   }
 
-  /* ---------- open / close ---------- */
+  // fade the sound out, then pause. iPhones ignore volume changes, so there it pauses straight away
+  function fadeOutSound(video, ms) {
+    const from = video.volume * 0.9;
+    video.volume = from;
+    if (Math.abs(video.volume - from) > 0.001) {
+      video.pause();
+      return;
+    }
+    const started = performance.now();
+    const step = () => {
+      const left = 1 - (performance.now() - started) / ms;
+      if (video.paused || left <= 0) {
+        video.pause();
+        return;
+      }
+      video.volume = from * left;
+      setTimeout(step, 40);
+    };
+    step();
+  }
+
+  /* ---------- open / leave / close ---------- */
   function open() {
     const audio = window.mainAudio;
     const returnFocus = document.activeElement;
@@ -421,6 +488,7 @@
     playButton.addEventListener("click", play);
     video.addEventListener("play", () => (playButton.hidden = true));
     video.addEventListener("ended", () => {
+      if (!egg || egg.leftAt) return;
       root.classList.add("egg--ended");
       root.querySelector(".egg__back").focus({ preventScroll: true });
     });
@@ -448,7 +516,9 @@
 
     // once the sky has faded fully in, nothing underneath can be seen: stop drawing it (much smoother)
     const cover = () => {
-      if (egg && egg.root === root && root.classList.contains("is-in")) document.documentElement.classList.add("egg-covered");
+      if (egg && egg.root === root && !egg.leftAt && root.classList.contains("is-in")) {
+        document.documentElement.classList.add("egg-covered");
+      }
     };
     root.addEventListener("transitionend", (e) => {
       if (e.target === root && e.propertyName === "opacity") cover();
@@ -474,18 +544,34 @@
       later(FLIGHT_MS + 600, () => endFlight(false)); // in case frames stall (e.g. the tab is hidden)
     }
 
-    root.querySelector(".egg__close").addEventListener("click", close);
-    root.querySelector(".egg__back").addEventListener("click", close);
+    // ✕, Back to the site and Escape: the camera pulls back to the website. A quick exit instead during the
+    // first flight or with reduced motion, and when pressed again to hurry the pull-back along
+    const exit = () => {
+      if (!egg || egg.root !== root) return;
+      if (egg.leftAt) {
+        if (performance.now() - egg.leftAt > HURRY_MS) close();
+      } else if (flying || still) {
+        close();
+      } else {
+        leave();
+      }
+    };
+    root.querySelector(".egg__close").addEventListener("click", exit);
+    root.querySelector(".egg__back").addEventListener("click", exit);
     root.addEventListener("click", (e) => {
-      if (flying && !e.target.closest(".egg__close")) endFlight(true);
+      if (e.target.closest(".egg__close, .egg__back")) return; // they have their own listener
+      if (egg && egg.leftAt) exit();
+      else if (flying) endFlight(true);
     });
 
-    // Escape closes the sky; Space / Enter skip the flight; Tab stays inside.
+    // Escape leaves; Space / Enter skip the flight; Tab stays inside.
     // Capture phase: nothing underneath reacts to these keys.
     const onKey = (e) => {
       if (e.key === "Escape") {
         e.stopImmediatePropagation();
-        close();
+        exit();
+      } else if (egg && egg.leftAt) {
+        if (e.key === "Tab" || e.key === " ") e.preventDefault(); // nothing left to move to or scroll
       } else if (flying && (e.key === " " || e.key === "Enter") && !(e.target.closest && e.target.closest(".egg__close"))) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -506,17 +592,40 @@
     };
     window.addEventListener("keydown", onKey, true);
 
-    egg = { root, video, clearTimers, sky, view, onKey, returnFocus };
+    egg = { root, video, later, clearTimers, sky, view, onKey, returnFocus, leftAt: 0 };
     root.focus({ preventScroll: true });
     if (audio && !audio.paused) audio.pause();
   }
 
-  function close() {
+  // the way out is the way in, reversed: the video drifts into the distance while the camera pulls back through
+  // the nebula, then space fades and the website is there
+  function leave() {
+    const { root, video, later, clearTimers, sky, view } = egg;
+    egg.leftAt = performance.now();
+    clearTimers(); // nothing still waiting may start the video
+    root.focus({ preventScroll: true });
+    // shrink towards the middle of what's on screen: a small screen may have scrolled down. The height is kept,
+    // so the scroll position can't jump as the content gets smaller
+    root.style.setProperty("--egg-height", root.scrollHeight + "px");
+    root.querySelector(".egg__content").style.transformOrigin = "50% " + (root.scrollTop + root.clientHeight / 2) + "px";
+    root.classList.remove("egg--hint", "egg--quote");
+    root.classList.add("egg--leaving");
+    fadeOutSound(video, 900);
+    sky.pullBack(PULL_MS, (travel, appear) => view.draw(travel, appear));
+    later(UNCOVER_MS, () => document.documentElement.classList.remove("egg-covered"));
+    later(REVEAL_MS, () => close(true));
+  }
+
+  // the quick exit, and the last step of leave() (arriving: the camera keeps moving while space fades)
+  function close(arriving) {
     if (!egg) return;
-    const { root, video, clearTimers, sky, view, onKey, returnFocus } = egg;
+    const { root, video, clearTimers, sky, view, onKey, returnFocus, leftAt } = egg;
     egg = null;
     clearTimers();
-    sky.land(); // a closed sky must not finish its flight and start the video
+    if (!arriving) {
+      sky.land(); // a closed sky must not finish its flight and start the video
+      if (leftAt) root.classList.add("egg--hurry");
+    }
     window.removeEventListener("keydown", onKey, true);
     video.pause();
     root.classList.remove("is-in");
