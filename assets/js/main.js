@@ -458,9 +458,19 @@ async function handleDownload() {
 const projectData = {
   solarvita: {
     title: "SolarVita",
-    badge: "Still in development - Last Update - 03/10/2025",
+    badge: "Still in development - Last Update - 29/11/2026",
     description: `
     <p><strong class="title-text">SolarVita</strong> is a comprehensive Flutter + Firebase app that blends fitness tracking with sustainability.</p>
+
+    <p><strong class="title-text">Latest progress (November 2026):</strong></p>
+    <ul>
+      <li class="description-text"><strong>PULSE AI coach</strong> that answers using your own data (steps, level, rest days, calorie target), with quick actions, food photos, and typing or voice</li>
+      <li class="description-text"><strong>Collectible coach avatars</strong> with their own personalities and rarities: equip them, play their animations and use their chat stickers</li>
+      <li class="description-text"><strong>SolarVita Premium</strong> subscription through Google Play billing (shown in test mode), with a Premium card you can design</li>
+      <li class="description-text"><strong>Challenges</strong> with rules, points, rankings and rewards, and the option to challenge a friend</li>
+      <li class="description-text"><strong>Meals</strong> to try and a meal calendar built from your food photos</li>
+      <li class="description-text"><strong>Health dashboard and profile</strong>: steps, activity, water and sleep, plus levels, achievements, milestones and monthly statistics</li>
+    </ul>
 
     <p><strong class="title-text">Key Features:</strong></p>
     <ul>
@@ -494,7 +504,7 @@ const projectData = {
     </ul>
   `,
     videoUrl:
-      "https://drive.google.com/uc?export=download&id=1airIEh5Sh6EGtV8fu8v9IUbjxnNnlumj", // Hosted externally
+      "https://drive.google.com/file/d/1EOUdArkYZ9lFH8wQ-2V0UgOaO_bMAsvu/preview", // Hosted externally (solarvitaapp-preview.mp4)
     liveUrl:
       "https://appetize.io/app/b_rxogvdttof7mtfketikb3um234?device=pixel7&osVersion=13.0",
     githubUrl: "https://github.com/RuiSeca/SolarVita",
@@ -513,6 +523,8 @@ const projectData = {
       "ExerciseDB API",
       "Google Vision API",
       "i18n (11 languages)",
+      "Rive",
+      "Google Play Billing",
     ],
   },
   "solarvita-web": {
@@ -1799,7 +1811,7 @@ document.head.appendChild(styleElement);
 const projectsData = [
   {
     videoUrl:
-      "https://drive.google.com/file/d/1DUXyvZCe8zWXwdp5XbIZT2Y6217N1F6B/preview",
+      "https://drive.google.com/file/d/1EOUdArkYZ9lFH8wQ-2V0UgOaO_bMAsvu/preview",
     detailUrl: "#solarvita",
     githubUrl: "https://github.com/RuiSeca/SolarVita",
     liveUrl:
