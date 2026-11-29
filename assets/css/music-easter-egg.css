@@ -1,0 +1,341 @@
+/* ==================== MUSIC EASTER EGG: the night sky ====================
+ * Shown by assets/js/music-easter-egg.js after a piano track plays to the end. It's always night here, in both
+ * the light and the dark theme. Above the header and popups; the page underneath stays where it was.
+ */
+.egg {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(115deg, transparent 38%, rgba(122, 142, 255, 0.07) 50%, transparent 62%),
+    radial-gradient(ellipse at 50% 118%, #1d2757 0%, #0d1233 38%, #060820 68%, #02030b 100%);
+  color: #eef2ff;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+
+.egg:focus {
+  outline: none;
+}
+
+.egg.is-in {
+  opacity: 1;
+}
+
+.egg.is-out {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.8s;
+}
+
+html.egg-open {
+  overflow: hidden;
+}
+
+/* added once the sky is opaque: the hidden page isn't drawn, but keeps its layout and scroll position */
+html.egg-covered body > :not(.egg),
+html.egg-covered body > :not(.egg) * {
+  visibility: hidden !important; /* every element: some set their own visibility */
+}
+
+/* the chat bubble sits above everything; it has no place in the night sky */
+html.egg-open [id^="drift-"],
+html.egg-open iframe[class*="drift"] {
+  display: none !important;
+}
+
+.egg__nebula,
+.egg__sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* the flight through the nebula: vivid on the way, then a faint glow so the words stay clear */
+.egg__nebula {
+  transition: opacity 1.8s ease;
+}
+
+.egg--settled .egg__nebula {
+  opacity: 0.3;
+}
+
+.egg--skipped .egg__nebula {
+  transition-duration: 0.6s;
+}
+
+.egg--flying {
+  cursor: pointer; /* a click or tap skips the flight */
+}
+
+.egg__quote {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(90vw, 34rem);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.35rem, 3.6vw, 2rem);
+  font-style: italic;
+  line-height: 1.55;
+  color: #f6f7ff;
+  text-align: center;
+  text-shadow: 0 0 26px rgba(2, 3, 12, 0.95), 0 0 10px rgba(2, 3, 12, 0.95), 0 1px 3px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+/* a soft, edgeless shade behind the words, so a bright cloud passing behind them can't wash them out.
+   It fades in and out with the line. */
+.egg__quote::before {
+  content: "";
+  position: absolute;
+  inset: -5rem -4.5rem;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse closest-side,
+    rgba(3, 4, 14, 0.66) 0%,
+    rgba(3, 4, 14, 0.56) 55%,
+    rgba(3, 4, 14, 0.32) 78%,
+    rgba(3, 4, 14, 0) 100%
+  );
+}
+
+.egg--quote .egg__quote {
+  opacity: 1;
+}
+
+.egg__skip {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 1.4rem);
+  left: 50%;
+  margin: 0;
+  padding: 0.5rem 0.85rem 0.5rem 1.05rem; /* a touch more on the left: letter-spacing trails on the right */
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(4, 6, 18, 0.58); /* stays legible when a bright cloud passes behind */
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(232, 237, 255, 0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.egg--hint .egg__skip {
+  opacity: 1;
+}
+
+/* reduced motion: no flight; the line sits above the message as a small heading */
+.egg--calm .egg__quote {
+  position: static;
+  width: auto;
+  max-width: 36rem;
+  transform: none;
+  font-size: 1.02rem;
+  color: rgba(228, 234, 255, 0.82);
+  opacity: 1;
+}
+
+.egg--calm .egg__quote::before {
+  content: none; /* the still nebula is already faint */
+}
+
+.egg--calm .egg__skip {
+  display: none;
+}
+
+.egg__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.8rem, 2.2vh, 1.35rem);
+  min-height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + 4.25rem) 1.25rem calc(env(safe-area-inset-bottom, 0px) + 1.75rem);
+  text-align: center;
+}
+
+/* ---------- the message, then the video ---------- */
+.egg__line,
+.egg__stage,
+.egg__back {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 1.1s ease, transform 1.1s ease;
+}
+
+/* not reachable by keyboard until they fade in */
+.egg__stage,
+.egg__back {
+  visibility: hidden;
+}
+
+.egg--step1 .egg__line--1,
+.egg--step2 .egg__line--2,
+.egg--step3 .egg__stage,
+.egg--step3 .egg__back {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+.egg__line {
+  max-width: 36rem;
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.egg__line--1 {
+  font-size: clamp(1.45rem, 3.8vw, 2.2rem);
+  line-height: 1.3;
+  color: #f4f6ff;
+}
+
+.egg__line .egg__thanks {
+  display: block;
+  color: #ffd98a;
+}
+
+.egg__line--2 {
+  font-size: clamp(1rem, 2.2vw, 1.18rem);
+  line-height: 1.65;
+  color: rgba(228, 234, 255, 0.84);
+}
+
+/* the video in its own shape (988 x 720): as large as fits with the message, title and button on one screen
+   (about 25rem), never narrower than 280px */
+.egg__stage {
+  width: min(100%, 720px, max(280px, calc(min(52vh, 100vh - 25rem) * 988 / 720)));
+  margin: 0;
+}
+
+.egg__frame {
+  position: relative;
+  aspect-ratio: 988 / 720;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(190, 205, 255, 0.2), 0 34px 80px -34px rgba(0, 0, 0, 0.9),
+    0 0 60px -18px rgba(120, 140, 255, 0.45);
+}
+
+.egg__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.egg__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 3.5rem;
+  padding: 0.7rem 1.6rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(8, 10, 24, 0.78);
+  color: #fff;
+  font: 600 1.05rem/1 var(--body-font, "Poppins", sans-serif);
+  cursor: pointer;
+}
+
+.egg__play[hidden] {
+  display: none;
+}
+
+.egg__play i {
+  font-size: 1.5rem;
+}
+
+.egg__title {
+  margin-top: 0.8rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  font-style: italic;
+  color: #ffd98a;
+}
+
+.egg__title::before {
+  content: "\266A\00A0\00A0";
+  font-style: normal;
+}
+
+.egg__back,
+.egg__close {
+  border: 1px solid rgba(200, 214, 255, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eef2ff;
+  cursor: pointer;
+}
+
+.egg__back {
+  min-height: 2.75rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: 999px;
+  font: 600 0.9rem/1 var(--body-font, "Poppins", sans-serif);
+}
+
+.egg__back:hover,
+.egg__close:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.egg--ended .egg__back {
+  border-color: #ffd98a;
+  box-shadow: 0 0 22px -6px rgba(255, 217, 138, 0.7);
+}
+
+.egg__close {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 0.9rem);
+  right: 0.9rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(4, 6, 18, 0.62); /* dark glass, so it shows over bright clouds */
+  font-size: 1.4rem;
+}
+
+.egg__close:hover {
+  background: rgba(34, 40, 78, 0.82);
+}
+
+.egg__back:focus-visible,
+.egg__close:focus-visible,
+.egg__play:focus-visible {
+  outline: 2px solid #ffd98a;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg,
+  .egg.is-out,
+  .egg__nebula,
+  .egg__line,
+  .egg__stage,
+  .egg__back {
+    transform: none;
+    transition: none;
+  }
+}
